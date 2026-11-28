@@ -39,11 +39,11 @@ import {
   authenticateRequest,
   requireAuth,
   requireBusinessAccess,
-  AuthRequest,
+  type AuthRequest,
 } from './src/middleware/auth.ts';
 import { AGENT_DEFINITIONS, getBlueprintForCategory } from './src/server/businessConfig.ts';
 import { getOrSeedAnnapurnaDemo, resetAnnapurnaDemo } from './src/server/seedAnnapurna.ts';
-import { runMultiAgentOrchestrator, SupportedLanguage } from './src/server/aiOrchestrator.ts';
+import { runMultiAgentOrchestrator, type SupportedLanguage } from './src/server/aiOrchestrator.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1342,8 +1342,17 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.join(__dirname, 'dist')));
+    app.use(
+      express.static(path.join(__dirname, 'dist'), {
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('.html') || filePath.endsWith('sw.js')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.join(__dirname, 'dist', 'index.html'));
     });
   }

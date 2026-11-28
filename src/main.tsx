@@ -6,9 +6,15 @@ import { FirebaseProvider } from './components/FirebaseProvider.tsx';
 import './index.css';
 
 // Register AABE 2036 Service Worker (Workbox + localforage IndexedDB offline caching)
-registerSW({
-  immediate: true,
-});
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  try {
+    registerSW({
+      immediate: true,
+    });
+  } catch (err) {
+    console.warn('Service worker registration skipped:', err);
+  }
+}
 
 // Tier 1: Google Maps Platform Demo Key Quota Defense (Module Root)
 (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {

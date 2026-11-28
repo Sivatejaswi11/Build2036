@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { eq, and } from 'drizzle-orm';
 import { adminAuth } from '../lib/firebase-admin.ts';
 import { getOrCreateFirebaseUser, getUserById, verifySessionToken } from '../db/users.ts';
