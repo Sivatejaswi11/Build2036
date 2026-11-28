@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Non-sensitive display metadata for an authenticated MSME owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name shown inside the owner's workspace."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "te", "hi"],
+          "pattern": "^(en|te|hi)$",
+          "maxLength": 4,
+          "description": "Preferred UI language code."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last synced."
+        }
+      },
+      "required": ["uid", "displayName", "preferredLanguage", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for an authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified owner email address."
+        },
+        "emailVerified": {
+          "type": "boolean",
+          "description": "Whether Firebase Auth verified the owner's email."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private record was last updated."
+        }
+      },
+      "required": ["uid", "email", "emailVerified", "updatedAt"]
+    },
+    "BusinessWorkspace": {
+      "title": "BusinessWorkspace",
+      "description": "Cloud-synced MSME workspace metadata linked to the owner's PostgreSQL business record.",
+      "type": "object",
+      "properties": {
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document identifier matching pattern."
+        },
+        "sqlBusinessId": {
+          "type": "number",
+          "description": "Numeric business ID in Cloud SQL PostgreSQL."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Immutable Firebase UID of the business owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Business display name."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Adaptive MSME business category key."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "City or town of the business."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "te", "hi"],
+          "pattern": "^(en|te|hi)$",
+          "maxLength": 4,
+          "description": "Workspace language preference."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"],
+          "pattern": "^(active|archived)$",
+          "maxLength": 16,
+          "description": "Lifecycle status of the workspace; archived is terminal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "businessId",
+        "sqlBusinessId",
+        "ownerUid",
+        "name",
+        "category",
+        "location",
+        "language",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BusinessMapPin": {
+      "title": "BusinessMapPin",
+      "description": "Owner-saved custom map marker for a supplier, customer hub, or regional cluster.",
+      "type": "object",
+      "properties": {
+        "pinId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document identifier for the map pin."
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent business workspace document ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Short label for the map pin."
+        },
+        "pinType": {
+          "type": "string",
+          "enum": ["hub", "supplier", "customer", "opportunity"],
+          "pattern": "^(hub|supplier|customer|opportunity)$",
+          "maxLength": 24,
+          "description": "Category of the saved map marker."
+        },
+        "cityLabel": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Area or city description."
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude coordinate (-90 to 90)."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude coordinate (-180 to 180)."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional owner note for the location."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp."
+        }
+      },
+      "required": [
+        "pinId",
+        "businessId",
+        "ownerUid",
+        "title",
+        "pinType",
+        "cityLabel",
+        "lat",
+        "lng",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/public/{docId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Stores non-sensitive owner display profile scoped strictly to userId."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Stores isolated PII (verified email) accessible only to the owning user."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/BusinessWorkspace" },
+      "description": "Cloud-synced MSME workspace records owned by ownerUid."
+    },
+    "/businesses/{businessId}/mapPins/{pinId}": {
+      "schema": { "$ref": "#/entities/BusinessMapPin" },
+      "description": "Saved supplier, hub, and delivery map markers tied to parent BusinessWorkspace."
+    }
+  }
+}

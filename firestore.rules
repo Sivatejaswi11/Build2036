@@ -1,0 +1,275 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection check document (no PII, single-doc get only)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShortId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Synchronized with firebase-blueprint.json)
+    // =========================================================================
+    function isValidUserPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredLanguage', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'preferredLanguage', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.preferredLanguage is string
+        && data.preferredLanguage.size() <= 4
+        && data.preferredLanguage.matches('^(en|te|hi)$')
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'emailVerified', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'emailVerified', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3 && data.email.size() <= 200
+        && data.emailVerified is bool
+        && data.emailVerified == true
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBusinessWorkspace(data, businessId) {
+      return data.keys().hasAll([
+          'businessId', 'sqlBusinessId', 'ownerUid', 'name',
+          'category', 'location', 'language', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'businessId', 'sqlBusinessId', 'ownerUid', 'name',
+          'category', 'location', 'language', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidShortId(data.businessId)
+        && data.businessId == businessId
+        && data.sqlBusinessId is number
+        && data.sqlBusinessId >= 1
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerUid == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category is string
+        && data.category.size() >= 1 && data.category.size() <= 48
+        && data.category.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.location is string
+        && data.location.size() <= 120
+        && data.language is string
+        && data.language.size() <= 4
+        && data.language.matches('^(en|te|hi)$')
+        && data.status is string
+        && data.status.size() <= 16
+        && data.status.matches('^(active|archived)$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBusinessMapPin(data, businessId, pinId) {
+      return data.keys().hasAll([
+          'pinId', 'businessId', 'ownerUid', 'title', 'pinType',
+          'cityLabel', 'lat', 'lng', 'note', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pinId', 'businessId', 'ownerUid', 'title', 'pinType',
+          'cityLabel', 'lat', 'lng', 'note', 'createdAt', 'updatedAt'
+        ])
+        && isValidShortId(data.pinId)
+        && data.pinId == pinId
+        && isValidShortId(data.businessId)
+        && data.businessId == businessId
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerUid == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1 && data.title.size() <= 100
+        && data.pinType is string
+        && data.pinType.size() <= 24
+        && data.pinType.matches('^(hub|supplier|customer|opportunity)$')
+        && data.cityLabel is string
+        && data.cityLabel.size() <= 120
+        && data.lat is number
+        && data.lat >= -90 && data.lat <= 90
+        && data.lng is number
+        && data.lng >= -180 && data.lng <= 180
+        && data.note is string
+        && data.note.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // =========================================================================
+    // Users (Split Collection PII Isolation)
+    // =========================================================================
+    match /users/{userId}/public/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId);
+      allow create: if isVerifiedUser()
+        && isValidId(userId) && isValidId(docId)
+        && docId == 'profile'
+        && isOwner(userId)
+        && isValidUserPublicProfile(incoming(), userId);
+      allow update: if isVerifiedUser()
+        && isValidId(userId) && isValidId(docId)
+        && docId == 'profile'
+        && isOwner(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+      allow list: if isValidId(userId) && isOwner(userId);
+      allow create: if isVerifiedUser()
+        && isValidId(userId) && isValidId(docId)
+        && docId == 'info'
+        && isOwner(userId)
+        && isValidUserPrivateInfo(incoming(), userId);
+      allow update: if isVerifiedUser()
+        && isValidId(userId) && isValidId(docId)
+        && docId == 'info'
+        && isOwner(userId)
+        && isValidUserPrivateInfo(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'emailVerified', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // Business Workspaces & Subcollection Map Pins (Master Gate)
+    // =========================================================================
+    match /businesses/{businessId} {
+      allow get: if isSignedIn()
+        && isValidShortId(businessId)
+        && existing().ownerUid == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidShortId(businessId)
+        && isValidBusinessWorkspace(incoming(), businessId)
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidShortId(businessId)
+        && isValidBusinessWorkspace(incoming(), businessId)
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().businessId == existing().businessId
+        && incoming().sqlBusinessId == existing().sqlBusinessId
+        && incoming().createdAt == existing().createdAt
+        && existing().status != 'archived'
+        && (
+          (
+            incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'location', 'language', 'updatedAt'])
+          ) ||
+          (
+            incoming().status == 'archived'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      match /mapPins/{pinId} {
+        function parentBusinessExistsAndOwned() {
+          return exists(/databases/$(database)/documents/businesses/$(businessId))
+            && get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerUid == request.auth.uid;
+        }
+
+        allow get: if isSignedIn()
+          && isValidShortId(businessId)
+          && isValidShortId(pinId)
+          && existing().ownerUid == request.auth.uid
+          && parentBusinessExistsAndOwned();
+
+        allow list: if isSignedIn()
+          && isValidShortId(businessId)
+          && resource.data.ownerUid == request.auth.uid
+          && resource.data.businessId == businessId;
+
+        allow create: if isVerifiedUser()
+          && isValidShortId(businessId)
+          && isValidShortId(pinId)
+          && isValidBusinessMapPin(incoming(), businessId, pinId)
+          && incoming().createdAt == request.time
+          && parentBusinessExistsAndOwned();
+
+        allow update: if isVerifiedUser()
+          && isValidShortId(businessId)
+          && isValidShortId(pinId)
+          && isValidBusinessMapPin(incoming(), businessId, pinId)
+          && existing().ownerUid == request.auth.uid
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().businessId == existing().businessId
+          && incoming().pinId == existing().pinId
+          && incoming().createdAt == existing().createdAt
+          && parentBusinessExistsAndOwned()
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'pinType', 'cityLabel', 'lat', 'lng', 'note', 'updatedAt']);
+
+        allow delete: if isVerifiedUser()
+          && isValidShortId(businessId)
+          && isValidShortId(pinId)
+          && existing().ownerUid == request.auth.uid
+          && parentBusinessExistsAndOwned();
+      }
+    }
+  }
+}

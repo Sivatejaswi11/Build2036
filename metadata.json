@@ -1,0 +1,6 @@
+{
+  "name": "AABE 2036 — Adaptive Autonomous Business Ecosystem",
+  "description": "Your Business. Your Language. Your Intelligent Partner. A universal, multilingual, agentic business operating system for Indian MSMEs.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
