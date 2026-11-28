@@ -13,9 +13,17 @@ import {
   getCachedDemoBusinessId,
   getCachedWorkspaceSummary,
   getQueuedMutations,
+  inferOperationInfo,
   OfflineMutationItem,
   setCachedWorkspaceSummary,
 } from './offlineStore.ts';
+import {
+  buildStaticPrediction,
+  createStaticAnnapurnaSummary,
+  runStaticCompanionReply,
+  runStaticSimulation,
+  STATIC_DEMO_BUSINESS_ID,
+} from './staticDemoFallback.ts';
 
 // Keep auth token strictly in memory (never localStorage or sessionStorage)
 let inMemoryToken: string | null = null;
@@ -73,6 +81,32 @@ async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T>
       headers,
     });
 
+    const contentType = res.headers.get('content-type') || '';
+    const isStaticMissingApi =
+      (res.status === 404 || res.status === 405 || !contentType.includes('application/json')) &&
+      url.startsWith('/api/');
+
+    if (isStaticMissingApi && isOfflineMutableUrl(url, method)) {
+      const bizId = extractBusinessIdFromUrl(url) || STATIC_DEMO_BUSINESS_ID;
+      const cached = await getCachedWorkspaceSummary(bizId);
+      if (cached) {
+        const info = inferOperationInfo(url, method, bodyJson);
+        const updated = applyOptimisticMutation(cached, {
+          id: `static_${Date.now()}`,
+          businessId: bizId,
+          url,
+          method: method as 'POST' | 'PATCH' | 'DELETE',
+          body: bodyJson,
+          operationType: info.operationType,
+          label: info.label,
+          createdAt: new Date().toISOString(),
+          attempts: 0,
+        });
+        await setCachedWorkspaceSummary(bizId, updated);
+        return { ok: true, staticDemo: true } as unknown as T;
+      }
+    }
+
     const data = await res.json().catch(() => ({}));
 
     // Handle 202 queued-offline response returned by Service Worker
@@ -92,6 +126,9 @@ async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T>
     }
 
     if (!res.ok) {
+      if (isStaticMissingApi) {
+        throw new Error('STATIC_HOST_NO_API');
+      }
       throw new Error(data.error || `Request failed (${res.status})`);
     }
     return data as T;
@@ -126,6 +163,14 @@ async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T>
   }
 }
 
+async function ensureStaticDemoSummary(): Promise<WorkspaceSummary> {
+  const existing = await getCachedWorkspaceSummary(STATIC_DEMO_BUSINESS_ID);
+  if (existing) return existing;
+  const fresh = createStaticAnnapurnaSummary();
+  await setCachedWorkspaceSummary(STATIC_DEMO_BUSINESS_ID, fresh);
+  return fresh;
+}
+
 export const api = {
   register(payload: {
     name: string;
@@ -155,11 +200,30 @@ export const api = {
   getMe() {
     return apiRequest<{ user: AuthUser; businesses: BusinessRecord[] }>('/api/auth/me');
   },
-  initAnnapurnaDemo() {
-    return apiRequest<{ businessId: number }>('/api/demo/annapurna', { method: 'POST' });
+  async initAnnapurnaDemo() {
+    try {
+      return await apiRequest<{ businessId: number }>('/api/demo/annapurna', { method: 'POST' });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        await ensureStaticDemoSummary();
+        return { businessId: STATIC_DEMO_BUSINESS_ID };
+      }
+      throw err;
+    }
   },
-  resetAnnapurnaDemo() {
-    return apiRequest<{ businessId: number }>('/api/demo/annapurna/reset', { method: 'POST' });
+  async resetAnnapurnaDemo() {
+    try {
+      return await apiRequest<{ businessId: number }>('/api/demo/annapurna/reset', {
+        method: 'POST',
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        const fresh = createStaticAnnapurnaSummary();
+        await setCachedWorkspaceSummary(STATIC_DEMO_BUSINESS_ID, fresh);
+        return { businessId: STATIC_DEMO_BUSINESS_ID };
+      }
+      throw err;
+    }
   },
   createBusiness(payload: {
     name: string;
@@ -194,6 +258,12 @@ export const api = {
       const cached = await getCachedWorkspaceSummary(businessId);
       if (cached) {
         return await applyPendingOverlay(cached);
+      }
+      if (
+        businessId === STATIC_DEMO_BUSINESS_ID ||
+        (err instanceof Error && err.message === 'STATIC_HOST_NO_API')
+      ) {
+        return await ensureStaticDemoSummary();
       }
       throw err;
     }
@@ -346,32 +416,75 @@ export const api = {
       body: JSON.stringify(payload),
     });
   },
-  askCompanion(businessId: number, query: string, language: SupportedLanguage) {
-    return apiRequest<OrchestratorResponse>(`/api/workspace/${businessId}/companion`, {
-      method: 'POST',
-      body: JSON.stringify({ query, language }),
-    });
-  },
-  decideApproval(businessId: number, approvalId: number, decision: 'approved' | 'rejected') {
-    return apiRequest(`/api/workspace/${businessId}/approvals/${approvalId}/decide`, {
-      method: 'POST',
-      body: JSON.stringify({ decision }),
-    });
-  },
-  dismissRecommendation(businessId: number, recId: number) {
-    return apiRequest(`/api/workspace/${businessId}/recommendations/${recId}/dismiss`, {
-      method: 'POST',
-    });
-  },
-  refreshPredictions(businessId: number) {
-    return apiRequest<{ prediction: PredictionRecord }>(
-      `/api/workspace/${businessId}/predictions/refresh`,
-      {
+  async askCompanion(businessId: number, query: string, language: SupportedLanguage) {
+    try {
+      return await apiRequest<OrchestratorResponse>(`/api/workspace/${businessId}/companion`, {
         method: 'POST',
+        body: JSON.stringify({ query, language }),
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        return runStaticCompanionReply(query, language);
       }
-    );
+      throw err;
+    }
   },
-  runSimulation(
+  async decideApproval(businessId: number, approvalId: number, decision: 'approved' | 'rejected') {
+    try {
+      return await apiRequest(`/api/workspace/${businessId}/approvals/${approvalId}/decide`, {
+        method: 'POST',
+        body: JSON.stringify({ decision }),
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        const summary = await ensureStaticDemoSummary();
+        summary.approvalRequests = summary.approvalRequests.map((req) =>
+          req.id === approvalId ? { ...req, status: decision } : req
+        );
+        summary.metrics.pendingApprovalsCount = summary.approvalRequests.filter(
+          (r) => r.status === 'pending'
+        ).length;
+        await setCachedWorkspaceSummary(businessId, summary);
+        return { ok: true };
+      }
+      throw err;
+    }
+  },
+  async dismissRecommendation(businessId: number, recId: number) {
+    try {
+      return await apiRequest(`/api/workspace/${businessId}/recommendations/${recId}/dismiss`, {
+        method: 'POST',
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        const summary = await ensureStaticDemoSummary();
+        summary.recommendations = summary.recommendations.filter((r) => r.id !== recId);
+        await setCachedWorkspaceSummary(businessId, summary);
+        return { ok: true };
+      }
+      throw err;
+    }
+  },
+  async refreshPredictions(businessId: number) {
+    try {
+      return await apiRequest<{ prediction: PredictionRecord }>(
+        `/api/workspace/${businessId}/predictions/refresh`,
+        {
+          method: 'POST',
+        }
+      );
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        const summary = await ensureStaticDemoSummary();
+        const prediction = buildStaticPrediction(summary);
+        summary.predictions = [prediction, ...summary.predictions.slice(0, 3)];
+        await setCachedWorkspaceSummary(businessId, summary);
+        return { prediction };
+      }
+      throw err;
+    }
+  },
+  async runSimulation(
     businessId: number,
     payload: {
       scenarioName: string;
@@ -382,9 +495,23 @@ export const api = {
       newProductMonthlyRev: number;
     }
   ) {
-    return apiRequest<{ simulation: SimulationRecord }>(`/api/workspace/${businessId}/simulate`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+    try {
+      return await apiRequest<{ simulation: SimulationRecord }>(
+        `/api/workspace/${businessId}/simulate`,
+        {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }
+      );
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        const summary = await ensureStaticDemoSummary();
+        const simulation = runStaticSimulation(summary, payload);
+        summary.simulations = [simulation, ...summary.simulations.slice(0, 4)];
+        await setCachedWorkspaceSummary(businessId, summary);
+        return { simulation };
+      }
+      throw err;
+    }
   },
 };

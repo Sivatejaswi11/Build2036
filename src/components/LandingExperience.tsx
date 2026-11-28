@@ -5,6 +5,9 @@ import { LANGUAGE_META, t } from '../i18n/translations.ts';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 import { EcosystemScene3D } from './EcosystemScene3D.tsx';
 import { SpatialReveal, Tilt3DCard } from './Motion3D.tsx';
+import heroBakeryImg from '../assets/images/hero_annapurna_bakery_1795797439469.jpg';
+import tailoringCraftImg from '../assets/images/msme_tailoring_craft_1795797439966.jpg';
+import agriHandicraftImg from '../assets/images/msme_agri_handicraft_1795797440594.jpg';
 
 interface LandingExperienceProps {
   language: SupportedLanguage;
@@ -209,7 +212,7 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({
                 <div className="lg:col-span-5 relative min-h-[260px] bg-[#F3EFE6]">
                   {!heroImgFailed ? (
                     <img
-                      src="/src/assets/images/hero_annapurna_bakery_1795797439469.jpg"
+                      src={heroBakeryImg}
                       alt="Artisan baker arranging freshly baked cardamom biscuits at Annapurna Foods"
                       referrerPolicy="no-referrer"
                       onError={() => setHeroImgFailed(true)}
@@ -278,7 +281,7 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({
                     <div className="aspect-[4/3] bg-[#F3EFE6]">
                       {!tailorImgFailed ? (
                         <img
-                          src="/src/assets/images/msme_tailoring_craft_1795797439966.jpg"
+                          src={tailoringCraftImg}
                           alt="Indian boutique tailoring studio with handloom fabrics and measuring tools"
                           referrerPolicy="no-referrer"
                           onError={() => setTailorImgFailed(true)}
@@ -307,7 +310,7 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({
                     <div className="aspect-[4/3] bg-[#F3EFE6]">
                       {!craftImgFailed ? (
                         <img
-                          src="/src/assets/images/msme_agri_handicraft_1795797440594.jpg"
+                          src={agriHandicraftImg}
                           alt="Indian handicraft and spice cooperative assembling eco-friendly festive hampers"
                           referrerPolicy="no-referrer"
                           onError={() => setCraftImgFailed(true)}
