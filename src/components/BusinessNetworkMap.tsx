@@ -97,6 +97,210 @@ const SAMPLE_DEMO_POINTS: MapPointItem[] = [
   },
 ];
 
+function googleMapsPinUrl(lat: number, lng: number) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
+}
+
+function googleMapsDirectionsUrl(lat: number, lng: number) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lng}`)}`;
+}
+
+const SpatialNetworkFallback: React.FC<{
+  points: MapPointItem[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  reason: 'missing_key' | 'domain_or_load_error';
+  canClickToPin: boolean;
+  onCanvasClickPin?: (lat: number, lng: number) => void;
+}> = ({ points, selectedId, onSelect, reason, canClickToPin, onCanvasClickPin }) => {
+  const bounds = useMemo(() => {
+    if (points.length === 0) {
+      return { minLat: 16.2, maxLat: 16.6, minLng: 80.35, maxLng: 80.75 };
+    }
+    const lats = points.map((p) => p.lat);
+    const lngs = points.map((p) => p.lng);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const padLat = Math.max((maxLat - minLat) * 0.28, 0.08);
+    const padLng = Math.max((maxLng - minLng) * 0.28, 0.1);
+    return {
+      minLat: minLat - padLat,
+      maxLat: maxLat + padLat,
+      minLng: minLng - padLng,
+      maxLng: maxLng + padLng,
+    };
+  }, [points]);
+
+  const toPercent = useCallback(
+    (lat: number, lng: number) => {
+      const x = ((lng - bounds.minLng) / (bounds.maxLng - bounds.minLng)) * 100;
+      const y = ((bounds.maxLat - lat) / (bounds.maxLat - bounds.minLat)) * 100;
+      return {
+        x: Math.min(92, Math.max(8, x)),
+        y: Math.min(86, Math.max(14, y)),
+      };
+    },
+    [bounds]
+  );
+
+  const hubPoint = points.find((p) => p.pinType === 'hub') || points[0] || null;
+  const selectedPoint = points.find((p) => p.id === selectedId) || points[0] || null;
+
+  const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (!canClickToPin || !onCanvasClickPin) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const rx = (e.clientX - rect.left) / rect.width;
+    const ry = (e.clientY - rect.top) / rect.height;
+    const lng = bounds.minLng + rx * (bounds.maxLng - bounds.minLng);
+    const lat = bounds.maxLat - ry * (bounds.maxLat - bounds.minLat);
+    onCanvasClickPin(Number(lat.toFixed(5)), Number(lng.toFixed(5)));
+  };
+
+  return (
+    <div className="relative h-[420px] rounded-xl overflow-hidden border border-[#D4CEC1] bg-gradient-to-br from-[#F4F1E8] via-[#FAF8F3] to-[#EAE5D7]">
+      {/* Top Status Banner */}
+      <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/95 border border-[#D4CEC1] shadow-sm text-[11px] text-[#526058]">
+          <MapPin className="w-3.5 h-3.5 text-[#E85D4A] shrink-0" />
+          <span>
+            {reason === 'missing_key'
+              ? 'Interactive Pin Map · Add VITE_GOOGLE_MAPS_API_KEY in GitHub Secrets for live map tiles'
+              : 'Interactive Pin Map · Live Google Maps tiles blocked for this domain; open any stop directly in Google Maps'}
+          </span>
+        </div>
+        {selectedPoint && (
+          <a
+            href={googleMapsPinUrl(selectedPoint.lat, selectedPoint.lng)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#123524] text-white text-[11px] font-semibold hover:bg-[#1A4731] shadow-sm"
+          >
+            Open in Google Maps
+          </a>
+        )}
+      </div>
+
+      {/* Coordinate Schematic Grid & Route Lines */}
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        onClick={handleSvgClick}
+        className={`w-full h-full ${canClickToPin ? 'cursor-crosshair' : ''}`}
+        aria-label="Interactive regional partner and delivery pin map"
+      >
+        <defs>
+          <pattern id="aabe-map-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#DCD5C5" strokeWidth="0.35" />
+          </pattern>
+        </defs>
+        <rect width="100" height="100" fill="url(#aabe-map-grid)" />
+
+        {hubPoint &&
+          points
+            .filter((p) => p.id !== hubPoint.id)
+            .map((pt) => {
+              const from = toPercent(hubPoint.lat, hubPoint.lng);
+              const to = toPercent(pt.lat, pt.lng);
+              const active = pt.id === selectedId;
+              return (
+                <line
+                  key={`line_${pt.id}`}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                  stroke={active ? '#E85D4A' : '#9AA69E'}
+                  strokeWidth={active ? '0.65' : '0.35'}
+                  strokeDasharray="1.5 1.2"
+                />
+              );
+            })}
+      </svg>
+
+      {/* Interactive Pin Markers */}
+      {points.map((pt) => {
+        const pos = toPercent(pt.lat, pt.lng);
+        const palette = PIN_STYLES[pt.pinType];
+        const active = pt.id === selectedId;
+        return (
+          <button
+            key={pt.id}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(pt.id);
+            }}
+            style={{
+              left: `${pos.x}%`,
+              top: `${pos.y}%`,
+              transform: `translate(-50%, -100%) scale(${active ? 1.15 : 1})`,
+            }}
+            className="absolute z-10 flex flex-col items-center transition-transform cursor-pointer group"
+            title={pt.title}
+          >
+            <span
+              className="px-2 py-0.5 mb-1 rounded text-[10px] font-semibold whitespace-nowrap shadow-sm border"
+              style={{
+                backgroundColor: active ? '#123524' : 'rgba(255,255,255,0.95)',
+                color: active ? '#FAF8F3' : '#18221D',
+                borderColor: active ? '#123524' : '#D4CEC1',
+              }}
+            >
+              {pt.title.replace(' (Sample)', '')}
+            </span>
+            <span
+              className="w-5 h-5 rounded-full border-2 shadow-md flex items-center justify-center"
+              style={{
+                backgroundColor: active ? '#E85D4A' : palette.bg,
+                borderColor: '#FFFFFF',
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-white" />
+            </span>
+          </button>
+        );
+      })}
+
+      {/* Floating Selected Stop Card */}
+      {selectedPoint && (
+        <div className="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-sm z-20 p-3.5 bg-white/95 backdrop-blur-sm border border-[#D4CEC1] rounded-xl shadow-md space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wide text-[#526058]">
+            <span>
+              {PIN_STYLES[selectedPoint.pinType].label}
+              {selectedPoint.isSampleDemo ? ' · Sample' : ''}
+            </span>
+            <span className="font-mono-num">
+              {selectedPoint.lat.toFixed(4)}, {selectedPoint.lng.toFixed(4)}
+            </span>
+          </div>
+          <h4 className="text-sm font-semibold text-[#123524] leading-snug">{selectedPoint.title}</h4>
+          {selectedPoint.note && <p className="text-xs text-[#526058] leading-relaxed">{selectedPoint.note}</p>}
+          <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+            <a
+              href={googleMapsPinUrl(selectedPoint.lat, selectedPoint.lng)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#123524] hover:text-[#E85D4A] underline"
+            >
+              View on Google Maps
+            </a>
+            <a
+              href={googleMapsDirectionsUrl(selectedPoint.lat, selectedPoint.lng)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#E85D4A] hover:underline"
+            >
+              Get Directions
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 interface MarkerItemProps {
   point: MapPointItem;
   isSelected: boolean;
@@ -133,7 +337,7 @@ const InteractiveMapMarker: React.FC<MarkerItemProps> = ({
       {isSelected && marker && (
         <InfoWindow
           anchor={marker}
-          maxWidth={270}
+          maxWidth={280}
           onCloseClick={() => onSelect('')}
         >
           <div className="p-1 text-[#18221D] space-y-1.5">
@@ -144,6 +348,24 @@ const InteractiveMapMarker: React.FC<MarkerItemProps> = ({
             <h4 className="text-sm font-semibold text-[#123524] leading-snug">{point.title}</h4>
             {point.cityLabel && <p className="text-xs text-[#526058]">{point.cityLabel}</p>}
             {point.note && <p className="text-xs text-[#18221D] leading-relaxed">{point.note}</p>}
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px]">
+              <a
+                href={googleMapsPinUrl(point.lat, point.lng)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#123524] hover:underline"
+              >
+                Open in Google Maps
+              </a>
+              <a
+                href={googleMapsDirectionsUrl(point.lat, point.lng)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#E85D4A] hover:underline"
+              >
+                Directions
+              </a>
+            </div>
             {point.firestorePinId && onDelete && (
               <button
                 type="button"
@@ -171,25 +393,14 @@ const MapFocusController: React.FC<{ target: { lat: number; lng: number } | null
   return null;
 };
 
-const MapsStatusMonitor: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const MapsStatusMonitor: React.FC<{
+  children: React.ReactNode;
+  fallback: React.ReactNode;
+}> = ({ children, fallback }) => {
   const status = useApiLoadingStatus();
 
-  useEffect(() => {
-    if (status === APILoadingStatus.AUTH_FAILURE) {
-      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-    }
-  }, [status]);
-
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
-    return (
-      <div className="h-[420px] flex flex-col items-center justify-center p-6 bg-[#FAF8F3] border border-[#E5E0D5] rounded-xl text-center space-y-2">
-        <MapPin className="w-6 h-6 text-[#B45309]" />
-        <p className="text-sm font-semibold text-[#123524]">Map view temporarily unavailable</p>
-        <p className="text-xs text-[#526058] max-w-md">
-          Your business partner directory and supplier rates remain available below.
-        </p>
-      </div>
-    );
+    return <>{fallback}</>;
   }
 
   return <>{children}</>;
@@ -299,6 +510,16 @@ export const BusinessNetworkMap: React.FC<BusinessNetworkMapProps> = ({ workspac
     [firebaseUser, workspace.business.isDemo]
   );
 
+  const handleFallbackCanvasPin = useCallback(
+    (lat: number, lng: number) => {
+      if (!workspace.business.isDemo && firebaseUser?.emailVerified) {
+        setDraftCoord({ lat, lng });
+        setPinError('');
+      }
+    },
+    [firebaseUser, workspace.business.isDemo]
+  );
+
   const handleSaveCustomPin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!draftCoord || !firebaseUser || !draftTitle.trim()) return;
@@ -368,15 +589,14 @@ export const BusinessNetworkMap: React.FC<BusinessNetworkMapProps> = ({ workspac
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2">
           {!apiKey ? (
-            <div className="h-[420px] flex flex-col items-center justify-center p-6 bg-[#FAF8F3] border border-[#E5E0D5] rounded-xl text-center space-y-2">
-              <MapPin className="w-6 h-6 text-[#B8862D]" />
-              <p className="text-sm font-semibold text-[#123524]">
-                Google Maps API key not configured in environment
-              </p>
-              <p className="text-xs text-[#526058] max-w-md">
-                Enable Google Maps in AI Studio or set VITE_GOOGLE_MAPS_API_KEY to view the live interactive map.
-              </p>
-            </div>
+            <SpatialNetworkFallback
+              points={displayedPoints}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              reason="missing_key"
+              canClickToPin={!workspace.business.isDemo && Boolean(firebaseUser?.emailVerified)}
+              onCanvasClickPin={handleFallbackCanvasPin}
+            />
           ) : (
             <APIProvider
               apiKey={apiKey}
@@ -384,7 +604,18 @@ export const BusinessNetworkMap: React.FC<BusinessNetworkMapProps> = ({ workspac
               language={language}
               region="IN"
             >
-              <MapsStatusMonitor>
+              <MapsStatusMonitor
+                fallback={
+                  <SpatialNetworkFallback
+                    points={displayedPoints}
+                    selectedId={selectedId}
+                    onSelect={setSelectedId}
+                    reason="domain_or_load_error"
+                    canClickToPin={!workspace.business.isDemo && Boolean(firebaseUser?.emailVerified)}
+                    onCanvasClickPin={handleFallbackCanvasPin}
+                  />
+                }
+              >
                 <div className="w-full h-[420px] rounded-xl overflow-hidden border border-[#E5E0D5]">
                   <GoogleMap
                     mapId="DEMO_MAP_ID"
@@ -439,7 +670,7 @@ export const BusinessNetworkMap: React.FC<BusinessNetworkMapProps> = ({ workspac
                 maxLength={100}
                 value={draftTitle}
                 onChange={(e) => setDraftTitle(e.target.value)}
-                placeholder="Location name (e.g. Sri Sai Flour Mill)"
+                placeholder="Location name (e.g. Deccan Artisan Box Studio)"
                 className="w-full px-3 py-1.5 bg-white border border-[#D4CEC1] rounded-lg text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
@@ -502,10 +733,17 @@ export const BusinessNetworkMap: React.FC<BusinessNetworkMapProps> = ({ workspac
               const active = selectedId === pt.id;
               const palette = PIN_STYLES[pt.pinType];
               return (
-                <button
+                <div
                   key={pt.id}
-                  type="button"
                   onClick={() => setSelectedId(pt.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedId(pt.id);
+                    }
+                  }}
                   className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#F3EFE6] border-[#123524]'
@@ -526,7 +764,27 @@ export const BusinessNetworkMap: React.FC<BusinessNetworkMapProps> = ({ workspac
                   </div>
                   <p className="text-sm font-semibold text-[#123524] mt-1">{pt.title}</p>
                   <p className="text-xs text-[#526058] mt-0.5">{pt.cityLabel}</p>
-                </button>
+                  <div className="mt-2 flex items-center gap-3 text-[11px]">
+                    <a
+                      href={googleMapsPinUrl(pt.lat, pt.lng)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-medium text-[#123524] hover:text-[#E85D4A] underline"
+                    >
+                      Google Maps
+                    </a>
+                    <a
+                      href={googleMapsDirectionsUrl(pt.lat, pt.lng)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-medium text-[#E85D4A] hover:underline"
+                    >
+                      Directions
+                    </a>
+                  </div>
+                </div>
               );
             })}
           </div>

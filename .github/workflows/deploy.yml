@@ -38,6 +38,8 @@ jobs:
         run: bun install --frozen-lockfile || bun install
 
       - name: Build production bundle
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
         run: bun run build
 
       - name: Add SPA 404 fallback
