@@ -31,7 +31,7 @@ export const UI_TEXT: Record<SupportedLanguage, Record<string, string>> = {
     quickActions: 'Quick Actions',
     showAdvanced: 'Show Detailed Analytics',
     hideAdvanced: 'Keep View Simple',
-    demoBanner: 'Sample Business Sandbox (Annapurna Foods) · Explore freely without affecting real data',
+    demoBanner: 'Sample Business Sandbox (Chervish · Handmade Gift Hampers) · Explore freely without affecting real data',
     resetDemo: 'Reset Demo',
     addOrder: 'Add an Order',
     addProduct: 'Add a Product',
@@ -95,7 +95,7 @@ export const UI_TEXT: Record<SupportedLanguage, Record<string, string>> = {
     quickActions: 'త్వరిత పనులు',
     showAdvanced: 'వివరమైన చార్టులు చూడండి',
     hideAdvanced: 'సాధారణ వీక్షణ ఉంచండి',
-    demoBanner: 'నమూనా వ్యాపారం (అన్నపూర్ణ ఫుడ్స్) · నిజమైన డేటాను మార్చకుండా స్వేచ్ఛగా పరీక్షించండి',
+    demoBanner: 'నమూనా వ్యాపారం (Chervish · కస్టమ్ గిఫ్ట్ హ్యాంపర్లు) · నిజమైన డేటాను మార్చకుండా స్వేచ్ఛగా పరీక్షించండి',
     resetDemo: 'డెమో రీసెట్ చేయండి',
     addOrder: 'కొత్త ఆర్డర్ జోడించండి',
     addProduct: 'ఉత్పత్తిని జోడించండి',
@@ -159,7 +159,7 @@ export const UI_TEXT: Record<SupportedLanguage, Record<string, string>> = {
     quickActions: 'त्वरित कार्य',
     showAdvanced: 'विस्तृत चार्ट देखें',
     hideAdvanced: 'सरल दृश्य रखें',
-    demoBanner: 'नमूना व्यवसाय (अन्नपूर्णा फूड्स) · बिना असली डेटा बदले निश्चिंत होकर आज़माएं',
+    demoBanner: 'नमूना व्यवसाय (Chervish · कस्टम गिफ्ट हैम्पर) · बिना असली डेटा बदले निश्चिंत होकर आज़माएं',
     resetDemo: 'डेमो रीसेट करें',
     addOrder: 'नया ऑर्डर जोड़ें',
     addProduct: 'उत्पाद जोड़ें',
@@ -227,12 +227,12 @@ export const HELP_FAQS: Record<SupportedLanguage, Array<{ q: string; a: string; 
     {
       q: 'What does this mean?',
       a: 'AABE 2036 organizes your daily orders, stock, customers, and money in one calm place—and checks for problems like low stock or rising costs before they hurt your day.',
-      example: 'If butter drops low, the Inventory and Supplier assistants prepare a reorder draft for your approval.',
+      example: 'If rigid gift boxes drop low, the Inventory and Supplier assistants prepare a reorder draft for your approval.',
     },
     {
       q: 'How do I add an order?',
       a: 'Click "Add an Order" on your Today screen or go to Daily Work → Orders. Pick a customer, choose what they ordered, and save. Your stock and money totals update automatically.',
-      example: 'Example: Add 20 Festive Gift Hampers for Lakshmi Events due tomorrow.',
+      example: 'Example: Add 20 Engagement Gift Hampers for Ananya & Karthik Events due tomorrow.',
     },
     {
       q: 'How do I calculate my profit?',
@@ -241,25 +241,25 @@ export const HELP_FAQS: Record<SupportedLanguage, Array<{ q: string; a: string; 
     },
     {
       q: 'Why am I seeing this alert?',
-      a: 'Alerts only appear when something needs your attention soon—such as an ingredient dropping below your safe minimum level, an order due tomorrow, or a sudden supplier price rise.',
-      example: 'Organic Cultured Butter is at 4.5 kg while your safe minimum is 15 kg.',
+      a: 'Alerts only appear when something needs your attention soon—such as boxes or ribbons dropping below your safe minimum level, an occasion order due tomorrow, or a vendor price rise.',
+      example: 'Luxury Rigid Magnetic Gift Boxes are at 12 pcs while your safe minimum is 30 pcs.',
     },
     {
       q: 'What should I do next?',
       a: 'Look at your "What We Noticed" cards or open AI Workforce to review prepared suggestions. Nothing changes in your money or stock until you press Approve.',
-      example: 'Try clicking Approve on the prepared Guntur Dairy purchase request in the demo.',
+      example: 'Try clicking Approve on the prepared Deccan Artisan Box Studio purchase request in the demo.',
     },
   ],
   te: [
     {
       q: 'దీని అర్థం ఏమిటి?',
       a: 'AABE 2036 మీ ఆర్డర్లు, సరుకు, కస్టమర్లు మరియు ఖర్చులను ఒకే చోట సులభంగా చూపిస్తుంది. సరుకు తగ్గినా లేదా ఖర్చు పెరిగినా ముందుగానే తెలియజేస్తుంది.',
-      example: 'ఉదాహరణకు బట్టర్ తగ్గితే, సప్లయర్ నుండి ఆర్డర్ ప్రతిపాదన సిద్ధం చేస్తుంది.',
+      example: 'ఉదాహరణకు గిఫ్ట్ బాక్స్‌లు తగ్గితే, సప్లయర్ నుండి ఆర్డర్ ప్రతిపాదన సిద్ధం చేస్తుంది.',
     },
     {
       q: 'కొత్త ఆర్డర్ ఎలా జోడించాలి?',
       a: 'ఈరోజు పేజీలో "కొత్త ఆర్డర్ జోడించండి" బటన్ నొక్కండి. కస్టమర్ పేరు మరియు వస్తువులను ఎంచుకుని సేవ్ చేయండి.',
-      example: 'ఉదాహరణ: లక్ష్మీ ఈవెంట్స్ కోసం 20 గిఫ్ట్ హ్యాంపర్లు.',
+      example: 'ఉదాహరణ: అనన్య వెడ్డింగ్ ఈవెంట్స్ కోసం 20 ఎంగేజ్‌మెంట్ గిఫ్ట్ హ్యాంపర్లు.',
     },
     {
       q: 'నా లాభం ఎలా లెక్కించాలి?',
@@ -268,8 +268,8 @@ export const HELP_FAQS: Record<SupportedLanguage, Array<{ q: string; a: string; 
     },
     {
       q: 'ఈ అలర్ట్ ఎందుకు కనిపిస్తోంది?',
-      a: 'ఏదైనా ముడిసరుకు కనీస స్థాయి కంటే తగ్గినా, రేపు డెలివరీ ఉన్నా లేదా ఖర్చు పెరిగినా మాత్రమే ఈ సూచన కనిపిస్తుంది.',
-      example: 'ఆర్గానిక్ బట్టర్ 4.5 కిలోలే మిగిలింది (కనీసం 15 కిలోలు అవసరం).',
+      a: 'ఏదైనా ముడిసరుకు లేదా గిఫ్ట్ బాక్స్ కనీస స్థాయి కంటే తగ్గినా, రేపు డెలివరీ ఉన్నా లేదా ఖర్చు పెరిగినా మాత్రమే ఈ సూచన కనిపిస్తుంది.',
+      example: 'రిజిడ్ గిఫ్ట్ బాక్స్‌లు 12 మాత్రమే మిగిలాయి (కనీసం 30 అవసరం).',
     },
     {
       q: 'తర్వాత నేను ఏమి చేయాలి?',
@@ -281,12 +281,12 @@ export const HELP_FAQS: Record<SupportedLanguage, Array<{ q: string; a: string; 
     {
       q: 'इसका क्या मतलब है?',
       a: 'AABE 2036 आपके ऑर्डर, स्टॉक, ग्राहक और पैसों का हिसाब एक सरल जगह रखता है और स्टॉक कम होने या खर्च बढ़ने पर पहले ही चेतावनी देता है।',
-      example: 'उदाहरण के लिए, मक्खन कम होने पर यह आपके लिए खरीद सुझाव तैयार कर देता है।',
+      example: 'उदाहरण के लिए, गिफ्ट बॉक्स कम होने पर यह आपके लिए खरीद सुझाव तैयार कर देता है।',
     },
     {
       q: 'नया ऑर्डर कैसे जोड़ें?',
       a: 'आज की स्क्रीन पर "नया ऑर्डर जोड़ें" पर क्लिक करें। ग्राहक का नाम और उत्पाद चुनें और सहेजें। स्टॉक और हिसाब अपने आप अपडेट हो जाएंगे।',
-      example: 'उदाहरण: लक्ष्मी इवेंट्स के लिए 20 गिफ्ट हैम्पर।',
+      example: 'उदाहरण: अनन्या वेडिंग इवेंट्स के लिए 20 एंगेजमेंट गिफ्ट हैम्पर।',
     },
     {
       q: 'अपना लाभ कैसे गिनें?',
@@ -296,7 +296,7 @@ export const HELP_FAQS: Record<SupportedLanguage, Array<{ q: string; a: string; 
     {
       q: 'यह अलर्ट क्यों दिख रहा है?',
       a: 'अलर्ट तभी दिखता है जब कोई सामग्री सुरक्षित सीमा से कम हो जाए, कल कोई डिलीवरी हो, या कोई खर्च अचानक बढ़ जाए।',
-      example: 'ऑर्गेनिक मक्खन केवल 4.5 किग्रा बचा है (न्यूनतम 15 किग्रा चाहिए)।',
+      example: 'लक्ज़री रिजिड गिफ्ट बॉक्स केवल 12 पीस बचे हैं (न्यूनतम 30 चाहिए)।',
     },
     {
       q: 'मुझे आगे क्या करना चाहिए?',

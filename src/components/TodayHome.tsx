@@ -482,7 +482,7 @@ export const TodayHome: React.FC<TodayHomeProps> = ({
               {t(language, 'whatWeNoticed')}
             </h2>
             <span className="text-xs text-[#526058]">
-              {workspace.business.isDemo ? 'From Annapurna demo records' : 'From your live records'}
+              {workspace.business.isDemo ? 'From Chervish demo records' : 'From your live records'}
             </span>
           </div>
 

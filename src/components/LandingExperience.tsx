@@ -5,7 +5,7 @@ import { LANGUAGE_META, t } from '../i18n/translations.ts';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 import { EcosystemScene3D } from './EcosystemScene3D.tsx';
 import { SpatialReveal, Tilt3DCard } from './Motion3D.tsx';
-import heroBakeryImg from '../assets/images/hero_annapurna_bakery_1795797439469.jpg';
+import chervishHampersImg from '../assets/images/chervish_gift_hampers_1795971271182.jpg';
 import tailoringCraftImg from '../assets/images/msme_tailoring_craft_1795797439966.jpg';
 import agriHandicraftImg from '../assets/images/msme_agri_handicraft_1795797440594.jpg';
 
@@ -212,8 +212,8 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({
                 <div className="lg:col-span-5 relative min-h-[260px] bg-[#F3EFE6]">
                   {!heroImgFailed ? (
                     <img
-                      src={heroBakeryImg}
-                      alt="Artisan baker arranging freshly baked cardamom biscuits at Annapurna Foods"
+                      src={chervishHampersImg}
+                      alt="Chervish handmade customized gift hampers arranged with satin ribbons, dried flowers, soy candles, and occasion calligraphy cards"
                       referrerPolicy="no-referrer"
                       onError={() => setHeroImgFailed(true)}
                       className="w-full h-full object-cover"
@@ -221,20 +221,20 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#F3EFE6] to-[#FFF1EE]">
                       <Sparkles className="w-8 h-8 text-[#E85D4A] mb-3" />
-                      <p className="font-display text-lg text-[#123524]">Annapurna Foods · Vijayawada</p>
-                      <p className="text-sm text-[#526058]">Artisan Bakery Live Demonstration</p>
+                      <p className="font-display text-lg text-[#123524]">Chervish · Handmade Gift Hampers</p>
+                      <p className="text-sm text-[#526058]">Custom Occasion Gifting Demonstration</p>
                     </div>
                   )}
                 </div>
                 <div className="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-center">
                   <p className="text-xs font-semibold text-[#C94433] mb-2">
-                    Featured Live Sandbox · Annapurna Foods, Vijayawada
+                    Featured Live Sandbox · Chervish — Handmade Occasion Gift Hampers
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#123524] text-balance mb-3">
-                    Catch a butter shortage before 40 festive orders stall.
+                    Spot a gift box shortage before 32 wedding &amp; birthday hampers stall.
                   </h2>
                   <p className="text-sm sm:text-base text-[#526058] leading-relaxed mb-6">
-                    Step inside a live bakery database: watch 8 coordinated AI agents spot low butter stock, compare regional dairy cooperatives, protect ₹21,200 in orders, and wait for your one-click sign-off.
+                    Step inside Chervish&apos;s real-life small business studio: watch 8 coordinated AI agents track custom occasion notes, spot low rigid magnetic boxes, compare local packaging studios, protect ₹50,800 in orders, and wait for your one-click sign-off.
                   </p>
                   <div className="flex flex-wrap items-center gap-4">
                     <button
@@ -244,7 +244,7 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({
                       className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#E85D4A] text-white rounded-lg hover:bg-[#D44835] transition-colors cursor-pointer"
                     >
                       <Play className="w-4 h-4" />
-                      Open Annapurna Workspace
+                      Open Chervish Workspace
                     </button>
                     <button
                       type="button"
@@ -375,7 +375,7 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#C94433] hover:text-[#123524] hover:underline transition-colors cursor-pointer"
               >
                 <TrendingUp className="w-4 h-4" />
-                Open Annapurna Foods 10-Step Live Walkthrough
+                Open Chervish 10-Step Live Walkthrough
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

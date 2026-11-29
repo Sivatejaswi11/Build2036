@@ -15,62 +15,62 @@ const DEMO_STEPS = [
   {
     step: 1,
     agent: 'Inventory Agent',
-    title: 'Detects critical ingredient shortage',
-    desc: 'Organic Cultured Butter dropped to 4.5 kg (below the 15 kg safe minimum) while 20 Festive Hampers and 20 Biscuit Tins are due.',
+    title: 'Detects critical rigid gift box shortage',
+    desc: 'Luxury Rigid Magnetic Gift Boxes dropped to 12 pcs (below the 30-box safe minimum) while 20 Engagement Hampers and 12 Birthday Custom Boxes are due.',
   },
   {
     step: 2,
     agent: 'Prediction Agent',
-    title: 'Analyses upcoming 14-day demand',
-    desc: 'Based on 8 weeks of bakery growth (+8.2% weekly avg), recommends 25 kg restock to cover 10 days without spoilage.',
+    title: 'Analyses upcoming 14-day occasion demand',
+    desc: 'Based on 8 weeks of Chervish occasion growth (+12.1% weekly avg), recommends 40 rigid boxes to cover upcoming weddings and birthdays smoothly.',
   },
   {
     step: 3,
     agent: 'Supplier Agent',
-    title: 'Compares available sample suppliers',
-    desc: 'Guntur Dairy Cooperative (₹495/kg, 1-day delivery) saves ₹1,125 over Malnad Dairy (₹540/kg, 2-day delivery).',
+    title: 'Compares available packaging studios',
+    desc: 'Deccan Artisan Box Studio (₹115/box, 1-day dispatch) saves ₹800 over Secunderabad Packaging (₹135/box, 2-day dispatch).',
   },
   {
     step: 4,
     agent: 'Finance Agent',
     title: 'Checks available cash margin',
-    desc: 'Confirms recorded surplus covers ₹12,375 restock comfortably and flags a 14% packaging cost hike.',
+    desc: 'Confirms recorded surplus covers ₹4,600 box restock easily and highlights ₹9,200 pending from Ananya & Karthik Wedding Events.',
   },
   {
     step: 5,
     agent: 'Decision Orchestrator',
     title: 'Combines findings into one clear brief',
-    desc: 'Eliminates conflicting recommendations and ensures no external purchase runs automatically.',
+    desc: 'Eliminates conflicting suggestions and ensures no supplier purchase runs automatically without owner sign-off.',
   },
   {
     step: 6,
     agent: 'Autonomous Workflow',
-    title: 'Prepares a safe purchase request',
-    desc: 'Drafts the ₹12,375 Guntur Dairy purchase request in plain language with "Why this matters" and "What will change".',
+    title: 'Prepares a safe packaging purchase request',
+    desc: 'Drafts the ₹4,600 Deccan Artisan Box Studio purchase request in plain language with "Why this matters" and "What will change".',
   },
   {
     step: 7,
     agent: 'Owner Control',
     title: 'Owner reviews and approves or declines',
-    desc: 'Click Approve below to authorize the demo restock right inside PostgreSQL.',
+    desc: 'Click Approve below to authorize the 40-box Chervish restock live inside your workspace.',
   },
   {
     step: 8,
-    agent: 'Database Sync',
+    agent: 'Workspace Sync',
     title: 'Approved action updates stock & ledger',
-    desc: 'Butter stock increases by +25 kg, movement is logged, ₹12,375 expense is recorded, and an audit entry is written.',
+    desc: 'Rigid Gift Box stock increases by +40 pcs, movement is logged, ₹4,600 packaging expense is recorded, and an audit entry is written.',
   },
   {
     step: 9,
     agent: 'Business Digital Twin',
-    title: 'Simulate +20% production expansion',
-    desc: 'Run a live what-if simulation on Annapurna Foods to verify profit impact before scaling baking batches.',
+    title: 'Simulate +20% occasion season expansion',
+    desc: 'Run a live what-if simulation on Chervish to verify profit impact before scaling wedding & birthday hamper capacity.',
   },
   {
     step: 10,
     agent: 'Impact Summary',
     title: 'Final verified business outcome',
-    desc: 'Festive orders protected, raw material cost optimized, and expansion risk tested in under two minutes.',
+    desc: 'Custom wedding & birthday deliveries protected, packaging cost optimized, and expansion risk tested in under two minutes.',
   },
 ];
 
@@ -85,22 +85,22 @@ export const JudgesDemoMode: React.FC<JudgesDemoModeProps> = ({
   const [actionLog, setActionLog] = useState('');
   const [selectedArchLayer, setSelectedArchLayer] = useState('orchestrator');
 
-  const butterItem = workspace.inventory.find((i) => i.name.toLowerCase().includes('butter'));
-  const pendingButterApproval = workspace.approvalRequests.find(
+  const boxItem = workspace.inventory.find((i) => i.name.toLowerCase().includes('box'));
+  const pendingBoxApproval = workspace.approvalRequests.find(
     (a) => a.status === 'pending' && a.actionType === 'purchase_request'
   );
-  const approvedButterApproval = workspace.approvalRequests.find(
+  const approvedBoxApproval = workspace.approvalRequests.find(
     (a) => a.status === 'approved' && a.actionType === 'purchase_request'
   );
   const latestSim = workspace.simulations[0];
 
-  const handleApproveDemoButter = async () => {
-    if (!pendingButterApproval) return;
+  const handleApproveDemoBoxes = async () => {
+    if (!pendingBoxApproval) return;
     setBusy(true);
     try {
-      await api.decideApproval(workspace.business.id, pendingButterApproval.id, 'approved');
+      await api.decideApproval(workspace.business.id, pendingBoxApproval.id, 'approved');
       await onRefresh();
-      setActionLog('Approved! Butter stock increased by +25 kg and ₹12,375 material expense logged in PostgreSQL.');
+      setActionLog('Approved! Rigid Gift Boxes increased by +40 pcs and ₹4,600 packaging expense logged.');
       setActiveStep(8);
     } catch (err: unknown) {
       setActionLog(err instanceof Error ? err.message : 'Could not complete approval.');
@@ -113,7 +113,7 @@ export const JudgesDemoMode: React.FC<JudgesDemoModeProps> = ({
     setBusy(true);
     try {
       await api.runSimulation(workspace.business.id, {
-        scenarioName: 'Annapurna Festive +20% Expansion',
+        scenarioName: 'Chervish Occasion Season +20% Expansion',
         productionChangePct: 20,
         supplierCostChangePct: 0,
         priceChangePct: 0,
@@ -121,7 +121,7 @@ export const JudgesDemoMode: React.FC<JudgesDemoModeProps> = ({
         newProductMonthlyRev: 0,
       });
       await onRefresh();
-      setActionLog('Digital Twin simulated +20% production expansion using live Annapurna Foods records.');
+      setActionLog('Digital Twin simulated +20% occasion capacity using live Chervish hamper records.');
       setActiveStep(10);
     } catch (err: unknown) {
       setActionLog(err instanceof Error ? err.message : 'Could not run Digital Twin simulation.');
@@ -161,10 +161,10 @@ export const JudgesDemoMode: React.FC<JudgesDemoModeProps> = ({
             THE RISE OF <span className="text-[#E85D4A]">NEW INDIA</span>
           </h1>
           <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#123524] mt-1">
-            Judges Presentation & Annapurna Foods Live Demo
+            Judges Presentation &amp; Chervish Live Demo
           </h2>
           <p className="text-sm text-[#526058] mt-1">
-            Explore the complete 10-step autonomous workflow on real business records, or inspect the system architecture.
+            Explore the complete 10-step autonomous workflow on Chervish&apos;s handmade occasion hamper studio, or inspect the system architecture.
           </p>
         </div>
         <button
@@ -173,7 +173,7 @@ export const JudgesDemoMode: React.FC<JudgesDemoModeProps> = ({
           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-white border border-[#D4CEC1] rounded-lg hover:bg-[#F3EFE6] cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          Reset Annapurna Demo
+          Reset Chervish Demo
         </button>
       </div>
 
@@ -182,12 +182,12 @@ export const JudgesDemoMode: React.FC<JudgesDemoModeProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl font-semibold text-[#123524]">
-              Signature Scenario: Annapurna Foods (Vijayawada Bakery)
+              Signature Scenario: Chervish (Handmade Customized Gift Hampers)
             </h2>
             <p className="text-sm text-[#526058]">
-              Live database state — Cultured Butter:{' '}
+              Live studio state — Rigid Gift Boxes:{' '}
               <strong className="font-mono-num text-[#123524]">
-                {butterItem ? `${butterItem.currentStock} ${butterItem.unit}` : 'N/A'}
+                {boxItem ? `${boxItem.currentStock} ${boxItem.unit}` : 'N/A'}
               </strong>
               {' · '}
               Pending Approvals:{' '}
@@ -243,10 +243,10 @@ export const JudgesDemoMode: React.FC<JudgesDemoModeProps> = ({
                 <span className="text-xs font-semibold text-[#C94433]">
                   Step {current.step} of 10 · {current.agent}
                 </span>
-                {approvedButterApproval && current.step >= 7 && (
+                {approvedBoxApproval && current.step >= 7 && (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F6E4A]">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    Butter Restock Approved in DB
+                    Box Restock Approved in Workspace
                   </span>
                 )}
               </div>
@@ -254,15 +254,15 @@ export const JudgesDemoMode: React.FC<JudgesDemoModeProps> = ({
               <p className="text-sm text-[#18221D] leading-relaxed">{current.desc}</p>
 
               <div className="flex flex-wrap gap-3 pt-2">
-                {pendingButterApproval && activeStep <= 8 && (
+                {pendingBoxApproval && activeStep <= 8 && (
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={handleApproveDemoButter}
+                    onClick={handleApproveDemoBoxes}
                     className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#123524] text-white text-xs font-semibold rounded-lg hover:bg-[#1A4731] cursor-pointer disabled:opacity-60"
                   >
                     <ShieldCheck className="w-4 h-4" />
-                    {busy ? 'Applying...' : 'Approve 25 kg Butter Purchase Request (Live DB Action)'}
+                    {busy ? 'Applying...' : 'Approve 40 Rigid Gift Boxes Purchase Request (Live Action)'}
                   </button>
                 )}
 

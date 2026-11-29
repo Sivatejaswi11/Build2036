@@ -39,7 +39,7 @@ const CONTEXT_GUIDE: Record<string, { title: string; simpleMeaning: string }> = 
   judges: {
     title: 'Live Demo & Judges Walkthrough',
     simpleMeaning:
-      'Follow the 10-step Annapurna Foods bakery story to watch AABE 2036 detect a butter shortage, draft a purchase order, and simulate expansion.',
+      'Follow the 10-step Chervish story to watch AABE 2036 detect a rigid gift box shortage before wedding & birthday hampers stall, draft a restock request, and simulate expansion.',
   },
 };
 

@@ -37,7 +37,7 @@ export async function getOrSeedAnnapurnaDemo(): Promise<number> {
     .where(eq(businesses.isDemo, true))
     .limit(1);
 
-  if (existing[0]) {
+  if (existing[0] && existing[0].name === 'Chervish') {
     return existing[0].id;
   }
 
@@ -45,7 +45,7 @@ export async function getOrSeedAnnapurnaDemo(): Promise<number> {
 }
 
 export async function resetAnnapurnaDemo(): Promise<number> {
-  // Remove previous demo businesses to restore crisp initial state
+  // Remove previous demo businesses to restore crisp Chervish initial state
   const oldDemos = await db.select().from(businesses).where(eq(businesses.isDemo, true));
   for (const demo of oldDemos) {
     await db.delete(businesses).where(eq(businesses.id, demo.id));
@@ -55,15 +55,15 @@ export async function resetAnnapurnaDemo(): Promise<number> {
   const demoUserRows = await db
     .insert(users)
     .values({
-      uid: 'demo_annapurna_owner',
-      email: 'demo@annapurnafoods.example',
-      name: 'Annapurna Devi',
+      uid: 'demo_chervish_owner',
+      email: 'demo@chervish.example',
+      name: 'Chervish Founder',
       role: 'owner',
       preferredLanguage: 'en',
     })
     .onConflictDoUpdate({
       target: users.uid,
-      set: { name: 'Annapurna Devi' },
+      set: { name: 'Chervish Founder' },
     })
     .returning();
   const demoOwner = demoUserRows[0];
@@ -72,13 +72,15 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     .insert(businesses)
     .values({
       ownerId: demoOwner.id,
-      name: 'Annapurna Foods',
-      category: 'food_bakery',
+      name: 'Chervish',
+      category: 'handicrafts',
       secondaryCategories: ['home_based', 'online'],
-      location: 'Vijayawada, Andhra Pradesh',
-      teamSize: '4-10',
-      primaryOffering: 'Artisanal biscuits, festive hampers, saffron milk cakes, and millet cookies',
-      primaryChallenge: 'Managing raw material shortages before festival surges and rising packaging costs',
+      location: 'Hyderabad & Vijayawada, India',
+      teamSize: '2-6',
+      primaryOffering:
+        'Handmade customized gift hampers curated for weddings, birthdays, anniversaries, baby showers, and festive occasions',
+      primaryChallenge:
+        'Tracking custom occasion notes, rigid box stock, and rush deadlines without last-minute packaging shortages',
       language: 'en',
       currency: 'INR',
       isDemo: true,
@@ -91,7 +93,6 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       'orders',
       'products',
       'inventory',
-      'expiry_tracking',
       'finance',
       'customers',
       'suppliers',
@@ -105,196 +106,201 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     voiceEnabled: true,
   });
 
-  // Products
+  // Chervish Handmade Customized Gift Hamper Products
   const insertedProducts = await db
     .insert(products)
     .values([
       {
         businessId: biz.id,
-        name: 'Festive Bakery Gift Hamper',
-        category: 'Gift Hampers',
-        description: 'Assorted cardamom biscuits, millet cookies, and saffron rusks in an eco kraft box.',
-        price: 680,
-        costPrice: 365,
+        name: 'Wedding & Engagement Trousseau Hamper',
+        category: 'Wedding Hampers',
+        description:
+          'Rigid keepsake box tied with coral satin ribbon, hand-poured soy candle, brass diya, dry fruits & calligraphed couple card.',
+        price: 1850,
+        costPrice: 980,
         unit: 'hamper',
         isAvailable: true,
-        customAttributes: { shelfLife: '21 days', prepTime: '4 hrs' },
+        customAttributes: { occasion: 'Wedding / Engagement', prepTime: '1 day' },
       },
       {
         businessId: biz.id,
-        name: 'Cardamom Butter Biscuits',
-        category: 'Signature Bakes',
-        description: 'Hand-rolled Osmania-inspired biscuits with cultured butter and Malabar green cardamom.',
-        price: 260,
-        costPrice: 128,
-        unit: '500g tin',
+        name: 'Birthday Celebration Custom Box',
+        category: 'Birthday Hampers',
+        description:
+          'Personalized rigid gift box with polaroid memory prints, scented wax tablet, gourmet treats & custom name tag.',
+        price: 1150,
+        costPrice: 590,
+        unit: 'hamper',
         isAvailable: true,
-        customAttributes: { shelfLife: '30 days', batchYield: '24 tins' },
+        customAttributes: { occasion: 'Birthday', personalization: 'Name & Photo' },
       },
       {
         businessId: biz.id,
-        name: 'Saffron Milk Cake',
-        category: 'Fresh Cakes',
-        description: 'Slow-baked sponge soaked in saffron-infused reduced milk.',
-        price: 480,
-        costPrice: 245,
-        unit: '1kg tray',
+        name: 'Anniversary Keepsake Hamper',
+        category: 'Anniversary Hampers',
+        description:
+          'Curated floral keepsake box featuring pressed dried bouquet, custom quote frame, jar candle & artisan delights.',
+        price: 1450,
+        costPrice: 760,
+        unit: 'hamper',
         isAvailable: true,
-        customAttributes: { shelfLife: '4 days', storage: 'Chilled' },
+        customAttributes: { occasion: 'Anniversary', theme: 'Ivory & Rose Gold' },
       },
       {
         businessId: biz.id,
-        name: 'Foxtail Millet Jaggery Cookies',
-        category: 'Healthy Range',
-        description: 'Refined-sugar-free cookies sweetened with organic palm jaggery.',
-        price: 290,
-        costPrice: 145,
-        unit: '400g pack',
+        name: 'Baby Shower Blessing Basket',
+        category: 'Milestone Hampers',
+        description:
+          'Handwoven cane basket with organic cotton wrap, handmade crochet keepsake, pastel ribbons & blessing card.',
+        price: 1320,
+        costPrice: 690,
+        unit: 'basket',
         isAvailable: true,
-        customAttributes: { shelfLife: '25 days' },
+        customAttributes: { occasion: 'Baby Shower / Naming' },
       },
       {
         businessId: biz.id,
-        name: 'Whole-Wheat Crisp Khari',
-        category: 'Tea-Time',
-        description: 'Flaky layered puff biscuits baked fresh every morning.',
-        price: 160,
-        costPrice: 78,
-        unit: '300g pack',
+        name: 'Corporate & Festive Appreciation Hamper',
+        category: 'Corporate & Festive',
+        description:
+          'Luxury eco-kraft magnetic box with brass coaster set, herbal infusion jar, artisan cookies & custom occasion sleeve.',
+        price: 950,
+        costPrice: 490,
+        unit: 'hamper',
         isAvailable: true,
-        customAttributes: { shelfLife: '18 days' },
+        customAttributes: { occasion: 'Corporate / Festive' },
       },
     ])
     .returning();
 
-  // Sample Suppliers (explicitly marked as demo sample suppliers)
+  // Sample Local Craft & Packaging Suppliers
   const insertedSuppliers = await db
     .insert(suppliers)
     .values([
       {
         businessId: biz.id,
-        name: 'Guntur Dairy Cooperative (Sample Supplier)',
-        category: 'Dairy & Fats',
-        contactPhone: '+91 98480 11220',
-        location: 'Guntur, AP',
-        productsSupplied: ['Organic Cultured Butter', 'Fresh Cream & Milk'],
-        avgUnitPrice: 495,
+        name: 'Deccan Artisan Box & Print Studio (Sample Supplier)',
+        category: 'Gift Boxes & Print',
+        contactPhone: '+91 98480 22410',
+        location: 'Hyderabad, TS',
+        productsSupplied: ['Luxury Rigid Magnetic Gift Boxes', 'Custom Calligraphed Occasion Cards'],
+        avgUnitPrice: 115,
+        leadTimeDays: 1,
+        reliabilityScore: 98,
+        isVerifiedDemo: true,
+        notes: 'Same-day/next-day dispatch for custom ivory & forest-green rigid boxes.',
+      },
+      {
+        businessId: biz.id,
+        name: 'Secunderabad Packaging Wholesalers (Sample Supplier)',
+        category: 'Gift Boxes & Print',
+        contactPhone: '+91 94401 66780',
+        location: 'Secunderabad, TS',
+        productsSupplied: ['Luxury Rigid Magnetic Gift Boxes'],
+        avgUnitPrice: 135,
+        leadTimeDays: 2,
+        reliabilityScore: 91,
+        isVerifiedDemo: true,
+        notes: 'Alternate rigid box vendor · Higher per-box cost and 2-day delivery.',
+      },
+      {
+        businessId: biz.id,
+        name: 'Kalamkari Ribbon & Dried Floral Guild (Sample Supplier)',
+        category: 'Ribbons & Florals',
+        contactPhone: '+91 97012 88320',
+        location: 'Vijayawada, AP',
+        productsSupplied: ['Pressed Dried Flowers & Satin Ribbons', 'Organic Cane Weaving Baskets'],
+        avgUnitPrice: 65,
         leadTimeDays: 1,
         reliabilityScore: 96,
         isVerifiedDemo: true,
-        notes: 'Sample cooperative supplier · Next-day refrigerated delivery, lowest bulk rate.',
+        notes: 'Hand-dyed coral, peach, and sage satin ribbons with dried baby-breath florals.',
       },
       {
         businessId: biz.id,
-        name: 'Malnad Pure Dairy Traders (Sample Supplier)',
-        category: 'Dairy & Fats',
-        contactPhone: '+91 94401 33890',
-        location: 'Hyderabad, TS',
-        productsSupplied: ['Organic Cultured Butter', 'Ghee'],
-        avgUnitPrice: 540,
+        name: 'Nirmal Brass & Soy Candle Artisans (Sample Supplier)',
+        category: 'Handmade Keepsakes',
+        contactPhone: '+91 91210 44910',
+        location: 'Warangal, TS',
+        productsSupplied: ['Hand-Poured Soy Wax Candles', 'Brass Mini Diyas & Coaster Sets'],
+        avgUnitPrice: 140,
         leadTimeDays: 2,
-        reliabilityScore: 92,
+        reliabilityScore: 95,
         isVerifiedDemo: true,
-        notes: 'Sample distributor · 2-day transit time.',
-      },
-      {
-        businessId: biz.id,
-        name: 'Sahyadri Spice & Flour Mills (Sample Supplier)',
-        category: 'Grains & Spices',
-        contactPhone: '+91 97012 77410',
-        location: 'Eluru, AP',
-        productsSupplied: ['Unbleached Wheat Flour', 'Green Cardamom Pods', 'Palm Jaggery'],
-        avgUnitPrice: 68,
-        leadTimeDays: 2,
-        reliabilityScore: 94,
-        isVerifiedDemo: true,
-        notes: 'Sample mill supplier · Supports eco-jute sack returns.',
-      },
-      {
-        businessId: biz.id,
-        name: 'Prakriti Kraft Packaging (Sample Supplier)',
-        category: 'Eco Packaging',
-        contactPhone: '+91 91210 55420',
-        location: 'Vijayawada, AP',
-        productsSupplied: ['Kraft Gift Boxes', 'Compostable Pouches'],
-        avgUnitPrice: 32,
-        leadTimeDays: 2,
-        reliabilityScore: 89,
-        isVerifiedDemo: true,
-        notes: 'Sample packaging vendor · Price increased 14% this month.',
+        notes: 'Small-batch sandalwood & lavender soy candles + handcrafted brass keepsakes.',
       },
     ])
     .returning();
 
-  // Inventory (Note: Organic Cultured Butter is CRITICALLY LOW at 4.5 kg vs min 15 kg!)
+  // Inventory (Luxury Rigid Magnetic Gift Boxes is CRITICALLY LOW at 12 pcs vs min 30 pcs!)
   const insertedInventory = await db
     .insert(inventory)
     .values([
       {
         businessId: biz.id,
         supplierId: insertedSuppliers[0].id,
-        name: 'Organic Cultured Butter',
-        itemType: 'raw_material',
-        currentStock: 4.5,
-        minStock: 15,
-        unit: 'kg',
-        unitCost: 495,
-        expiryDate: isoDateOffset(12),
-      },
-      {
-        businessId: biz.id,
-        supplierId: insertedSuppliers[2].id,
-        name: 'Green Cardamom Pods',
-        itemType: 'raw_material',
-        currentStock: 1.4,
-        minStock: 4,
-        unit: 'kg',
-        unitCost: 1450,
-        expiryDate: isoDateOffset(150),
-      },
-      {
-        businessId: biz.id,
-        supplierId: insertedSuppliers[2].id,
-        name: 'Unbleached Wheat Flour',
-        itemType: 'raw_material',
-        currentStock: 68,
-        minStock: 30,
-        unit: 'kg',
-        unitCost: 52,
-        expiryDate: isoDateOffset(45),
-      },
-      {
-        businessId: biz.id,
-        supplierId: insertedSuppliers[2].id,
-        name: 'Organic Palm Jaggery',
-        itemType: 'raw_material',
-        currentStock: 26,
-        minStock: 12,
-        unit: 'kg',
-        unitCost: 115,
-        expiryDate: isoDateOffset(90),
-      },
-      {
-        businessId: biz.id,
-        supplierId: insertedSuppliers[3].id,
-        name: 'Kraft Gift Boxes',
+        name: 'Luxury Rigid Magnetic Gift Boxes',
         itemType: 'packaging',
-        currentStock: 48,
-        minStock: 40,
+        currentStock: 12,
+        minStock: 30,
         unit: 'pcs',
-        unitCost: 32,
+        unitCost: 115,
         expiryDate: null,
       },
       {
         businessId: biz.id,
-        productId: insertedProducts[1].id,
-        name: 'Cardamom Butter Biscuits (Ready Tins)',
-        itemType: 'finished_good',
+        supplierId: insertedSuppliers[2].id,
+        name: 'Pressed Dried Flowers & Satin Ribbons',
+        itemType: 'raw_material',
         currentStock: 18,
-        minStock: 12,
-        unit: 'tins',
-        unitCost: 128,
-        expiryDate: isoDateOffset(26),
+        minStock: 25,
+        unit: 'sets',
+        unitCost: 65,
+        expiryDate: isoDateOffset(180),
+      },
+      {
+        businessId: biz.id,
+        supplierId: insertedSuppliers[3].id,
+        name: 'Hand-Poured Soy Wax Candles',
+        itemType: 'raw_material',
+        currentStock: 42,
+        minStock: 18,
+        unit: 'pcs',
+        unitCost: 140,
+        expiryDate: isoDateOffset(240),
+      },
+      {
+        businessId: biz.id,
+        supplierId: insertedSuppliers[3].id,
+        name: 'Brass Mini Diyas & Coaster Sets',
+        itemType: 'raw_material',
+        currentStock: 36,
+        minStock: 15,
+        unit: 'sets',
+        unitCost: 155,
+        expiryDate: null,
+      },
+      {
+        businessId: biz.id,
+        supplierId: insertedSuppliers[0].id,
+        name: 'Custom Calligraphed Occasion Cards',
+        itemType: 'packaging',
+        currentStock: 64,
+        minStock: 25,
+        unit: 'pcs',
+        unitCost: 24,
+        expiryDate: null,
+      },
+      {
+        businessId: biz.id,
+        productId: insertedProducts[0].id,
+        name: 'Wedding Trousseau Hampers (Pre-packed Shells)',
+        itemType: 'finished_good',
+        currentStock: 6,
+        minStock: 4,
+        unit: 'hampers',
+        unitCost: 980,
+        expiryDate: null,
       },
     ])
     .returning();
@@ -303,22 +309,22 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     {
       businessId: biz.id,
       inventoryId: insertedInventory[0].id,
-      changeAmount: -11.5,
-      reason: 'Used across 42 tins of Cardamom Butter Biscuits & Festive Hampers',
+      changeAmount: -25,
+      reason: 'Packed 25 Corporate & Festive Appreciation Hampers for TechNova HR',
       referenceType: 'production',
     },
     {
       businessId: biz.id,
       inventoryId: insertedInventory[1].id,
-      changeAmount: -2.2,
-      reason: 'Weekly cardamom biscuit & saffron cake batching',
+      changeAmount: -14,
+      reason: 'Custom coral ribbon & dried floral styling for milestone orders',
       referenceType: 'production',
     },
     {
       businessId: biz.id,
       inventoryId: insertedInventory[2].id,
-      changeAmount: 50,
-      reason: 'Restocked from Sahyadri Spice & Flour Mills',
+      changeAmount: 30,
+      reason: 'Restocked sandalwood & rose soy candles from Nirmal Artisans',
       referenceType: 'purchase',
     },
   ]);
@@ -329,48 +335,48 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     .values([
       {
         businessId: biz.id,
-        name: 'Lakshmi Events & Catering',
-        phone: '+91 98491 22014',
-        email: 'events@lakshmicatering.example',
+        name: 'Ananya & Karthik Wedding Events',
+        phone: '+91 98491 55210',
+        email: 'ananya.karthik@example.com',
+        address: 'Jubilee Hills, Hyderabad',
+        notes: 'Engagement & wedding return hampers — prefers ivory & coral satin theme.',
+        totalSpent: 54000,
+        pendingBalance: 9200,
+      },
+      {
+        businessId: biz.id,
+        name: 'Meera Birthday Celebrations',
+        phone: '+91 90004 33190',
+        email: 'meera.celebrations@example.com',
         address: 'Benz Circle, Vijayawada',
-        notes: 'Regular bulk buyer for wedding & festive gift hampers.',
-        totalSpent: 44800,
-        pendingBalance: 6800,
+        notes: 'Orders customized birthday & return-gift boxes with custom photo polaroids.',
+        totalSpent: 24800,
+        pendingBalance: 3400,
       },
       {
         businessId: biz.id,
-        name: 'Deccan Coffee House',
-        phone: '+91 90004 88123',
-        email: 'orders@deccancoffee.example',
-        address: 'MG Road, Vijayawada',
-        notes: 'Orders biscuits and khari twice a week.',
-        totalSpent: 28600,
-        pendingBalance: 3200,
-      },
-      {
-        businessId: biz.id,
-        name: 'Meera Reddy',
-        phone: '+91 99890 45112',
-        email: 'meera.r@example.com',
-        address: 'Patamata, Vijayawada',
-        notes: 'Prefers millet jaggery cookies and low-sugar bakes.',
-        totalSpent: 9400,
+        name: 'Rohan Sharma',
+        phone: '+91 99890 11882',
+        email: 'rohan.sharma@example.com',
+        address: 'Banjara Hills, Hyderabad',
+        notes: 'Anniversary surprise hampers with hand-calligraphed notes.',
+        totalSpent: 11600,
         pendingBalance: 0,
       },
       {
         businessId: biz.id,
-        name: 'Amaravati Corporate Gifting',
-        phone: '+91 94902 77811',
-        email: 'procurement@amaravaticorp.example',
-        address: 'Gannavaram Road, AP',
-        notes: 'Seasonal corporate hamper inquiries.',
-        totalSpent: 32400,
-        pendingBalance: 5440,
+        name: 'TechNova Corporate Gifting',
+        phone: '+91 94902 99210',
+        email: 'hr@technova.example',
+        address: 'HITEC City, Hyderabad',
+        notes: 'Quarterly employee milestone & festive gifting partner.',
+        totalSpent: 48500,
+        pendingBalance: 5400,
       },
     ])
     .returning();
 
-  // Orders (Today + Upcoming + Completed)
+  // Occasion-based Orders
   const order1 = await db
     .insert(orders)
     .values({
@@ -378,12 +384,12 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       customerId: insertedCustomers[0].id,
       customerName: insertedCustomers[0].name,
       status: 'pending',
-      paymentStatus: 'pending',
-      totalAmount: 13600,
+      paymentStatus: 'partial',
+      totalAmount: 37000,
       dueDate: isoDateOffset(1),
       deliveryStatus: 'scheduled',
-      notes: '20 Festive Bakery Gift Hampers for engagement ceremony',
-      customSpecs: { ribbonColor: 'Forest Green', cardMessage: 'Warm Wishes' },
+      notes: '20 Engagement Trousseau Hampers — custom couple monogram tags & coral ribbons',
+      customSpecs: { occasion: 'Engagement', ribbon: 'Coral Satin', cardText: 'Ananya & Karthik' },
     })
     .returning();
 
@@ -391,10 +397,10 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     {
       orderId: order1[0].id,
       productId: insertedProducts[0].id,
-      productName: 'Festive Bakery Gift Hamper',
+      productName: 'Wedding & Engagement Trousseau Hamper',
       quantity: 20,
-      unitPrice: 680,
-      subtotal: 13600,
+      unitPrice: 1850,
+      subtotal: 37000,
     },
   ]);
 
@@ -405,11 +411,12 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       customerId: insertedCustomers[1].id,
       customerName: insertedCustomers[1].name,
       status: 'in_progress',
-      paymentStatus: 'partial',
-      totalAmount: 7600,
+      paymentStatus: 'pending',
+      totalAmount: 13800,
       dueDate: isoDateOffset(0),
       deliveryStatus: 'scheduled',
-      notes: 'Weekly cafe counter refill: 20 biscuit tins + 15 khari packs',
+      notes: '12 Birthday Celebration Custom Boxes — pastel theme with photo polaroids',
+      customSpecs: { occasion: '25th Birthday', theme: 'Pastel Peach & Lavender' },
     })
     .returning();
 
@@ -417,18 +424,10 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     {
       orderId: order2[0].id,
       productId: insertedProducts[1].id,
-      productName: 'Cardamom Butter Biscuits',
-      quantity: 20,
-      unitPrice: 260,
-      subtotal: 5200,
-    },
-    {
-      orderId: order2[0].id,
-      productId: insertedProducts[4].id,
-      productName: 'Whole-Wheat Crisp Khari',
-      quantity: 15,
-      unitPrice: 160,
-      subtotal: 2400,
+      productName: 'Birthday Celebration Custom Box',
+      quantity: 12,
+      unitPrice: 1150,
+      subtotal: 13800,
     },
   ]);
 
@@ -440,21 +439,22 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       customerName: insertedCustomers[2].name,
       status: 'ready',
       paymentStatus: 'paid',
-      totalAmount: 2030,
+      totalAmount: 5800,
       dueDate: isoDateOffset(0),
       deliveryStatus: 'pickup',
-      notes: 'Customer pickup at 5:30 PM today',
+      notes: '4 Anniversary Keepsake Hampers — ready for evening pickup',
+      customSpecs: { occasion: 'Anniversary', quoteFrame: 'Always & Forever' },
     })
     .returning();
 
   await db.insert(orderItems).values([
     {
       orderId: order3[0].id,
-      productId: insertedProducts[3].id,
-      productName: 'Foxtail Millet Jaggery Cookies',
-      quantity: 7,
-      unitPrice: 290,
-      subtotal: 2030,
+      productId: insertedProducts[2].id,
+      productName: 'Anniversary Keepsake Hamper',
+      quantity: 4,
+      unitPrice: 1450,
+      subtotal: 5800,
     },
   ]);
 
@@ -466,114 +466,107 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       customerName: insertedCustomers[3].name,
       status: 'delivered',
       paymentStatus: 'paid',
-      totalAmount: 27200,
+      totalAmount: 23750,
       dueDate: isoDateOffset(-3),
       deliveryStatus: 'delivered',
-      notes: 'Diwali corporate batch — 40 hampers delivered on time',
+      notes: '25 Corporate & Festive Appreciation Hampers delivered on schedule',
     })
     .returning();
 
   await db.insert(orderItems).values([
     {
       orderId: order4[0].id,
-      productId: insertedProducts[0].id,
-      productName: 'Festive Bakery Gift Hamper',
-      quantity: 40,
-      unitPrice: 680,
-      subtotal: 27200,
+      productId: insertedProducts[4].id,
+      productName: 'Corporate & Festive Appreciation Hamper',
+      quantity: 25,
+      unitPrice: 950,
+      subtotal: 23750,
     },
   ]);
 
-  // Employees
+  // Team
   await db.insert(employees).values([
     {
       businessId: biz.id,
-      name: 'Ramesh Nair',
-      role: 'Head Baker',
-      phone: '+91 98482 31090',
-      responsibility: 'Morning dough prep, oven scheduling, quality checks',
-      assignedTasks: ['Bake 20 tins Cardamom Biscuits for Deccan Coffee', 'Check oven temperature calibration'],
+      name: 'DivyaSri Reddy',
+      role: 'Hamper Stylist & Calligraphy Lead',
+      phone: '+91 98482 41200',
+      responsibility: 'Custom occasion color themes, handwritten calligraphy tags, floral arrangement',
+      assignedTasks: ['Style 20 Ananya & Karthik Engagement Hampers', 'Write custom birthday cards'],
       status: 'active',
     },
     {
       businessId: biz.id,
-      name: 'Kavitha Devi',
-      role: 'Packaging & Hygiene Lead',
-      phone: '+91 96521 44019',
-      responsibility: 'Gift hamper assembly, batch expiry labeling, eco-box tracking',
-      assignedTasks: ['Assemble 20 Festive Hampers for Lakshmi Events', 'Label today millet cookie batch'],
+      name: 'Harish Varma',
+      role: 'Packaging & Quality Coordinator',
+      phone: '+91 96521 77410',
+      responsibility: 'Rigid box assembly, bubble-free eco crating, dispatch verification',
+      assignedTasks: ['Prepare 12 Birthday Custom Boxes for Meera', 'Audit rigid box inventory'],
       status: 'active',
     },
     {
       businessId: biz.id,
-      name: 'Suresh Kumar',
-      role: 'Local Delivery Coordinator',
-      phone: '+91 93910 88211',
-      responsibility: 'Vijayawada route deliveries and COD payment collection',
-      assignedTasks: ['Deliver Deccan Coffee afternoon batch'],
+      name: 'Kiran Kumar',
+      role: 'Hand-Delivery Specialist',
+      phone: '+91 93910 55890',
+      responsibility: 'Fragile hamper hand-delivery & venue setup coordination',
+      assignedTasks: ['Deliver Meera birthday batch this evening'],
       status: 'active',
     },
   ]);
 
-  // Expenses (Note: packaging expense jumped noticeably this month!)
+  // Expenses
   await db.insert(expenses).values([
     {
       businessId: biz.id,
-      category: 'material',
-      description: 'Organic Butter & Cream (Previous Batch)',
-      amount: 14850,
-      expenseDate: isoDateOffset(-14),
-      supplierId: insertedSuppliers[0].id,
-    },
-    {
-      businessId: biz.id,
-      category: 'material',
-      description: 'Wheat Flour & Jaggery Bulk Sack Delivery',
-      amount: 9600,
-      expenseDate: isoDateOffset(-9),
-      supplierId: insertedSuppliers[2].id,
-    },
-    {
-      businessId: biz.id,
       category: 'packaging',
-      description: 'Kraft Gift Boxes & Compostable Pouches (+14% price hike)',
-      amount: 8400,
-      expenseDate: isoDateOffset(-4),
+      description: 'Rigid Magnetic Gift Boxes & Calligraphy Stock',
+      amount: 11200,
+      expenseDate: isoDateOffset(-12),
+       supplierId: insertedSuppliers[0].id,
+    },
+    {
+      businessId: biz.id,
+      category: 'material',
+      description: 'Soy Wax Candles, Brass Diyas & Dried Florals',
+      amount: 14600,
+      expenseDate: isoDateOffset(-8),
       supplierId: insertedSuppliers[3].id,
     },
     {
       businessId: biz.id,
+      category: 'material',
+      description: 'Satin Ribbons & Pressed Floral Sets (+12% seasonal rush fee)',
+      amount: 6400,
+      expenseDate: isoDateOffset(-4),
+      supplierId: insertedSuppliers[2].id,
+    },
+    {
+      businessId: biz.id,
       category: 'labour',
-      description: 'Weekly Bakery & Packaging Team Wages',
-      amount: 16500,
+      description: 'Artisan Assembly & Calligraphy Team Stipend',
+      amount: 14500,
       expenseDate: isoDateOffset(-3),
     },
     {
       businessId: biz.id,
       category: 'delivery',
-      description: 'Local Electric Auto Dispatch & Fuel',
-      amount: 2450,
+      description: 'Dedicated Fragile Hamper Van & Venue Dispatch',
+      amount: 2800,
       expenseDate: isoDateOffset(-2),
-    },
-    {
-      businessId: biz.id,
-      category: 'utilities',
-      description: 'Bakery Ovens & Cold Storage Electricity',
-      amount: 4200,
-      expenseDate: isoDateOffset(-1),
     },
   ]);
 
-  // Historical weekly transactions (8 weeks) for real chart & forecast calculations
+  // Historical 8-week revenue & expense trend
   const weeklySeries = [
-    { offset: -56, rev: 34200, exp: 21800, desc: 'Week 1 Sales & Baking Ops' },
-    { offset: -49, rev: 36800, exp: 22400, desc: 'Week 2 Sales & Baking Ops' },
-    { offset: -42, rev: 39100, exp: 23100, desc: 'Week 3 Sales & Baking Ops' },
-    { offset: -35, rev: 41500, exp: 24900, desc: 'Week 4 Sales & Baking Ops' },
-    { offset: -28, rev: 44800, exp: 25600, desc: 'Week 5 Sales & Baking Ops' },
-    { offset: -21, rev: 48200, exp: 27100, desc: 'Week 6 Sales & Baking Ops' },
-    { offset: -14, rev: 51900, exp: 28900, desc: 'Week 7 Sales & Baking Ops' },
-    { offset: -7, rev: 56400, exp: 31200, desc: 'Week 8 Sales & Packaging Increase' },
+    { offset: -56, rev: 28500, exp: 16200, desc: 'Week 1 Birthday & Milestone Hampers' },
+    { offset: -49, rev: 32400, exp: 18100, desc: 'Week 2 Custom Occasion Hampers' },
+    { offset: -42, rev: 36800, exp: 19800, desc: 'Week 3 Baby Shower & Return Gifts' },
+    { offset: -35, rev: 41200, exp: 21900, desc: 'Week 4 Engagement Trousseau Orders' },
+    { offset: -28, rev: 46500, exp: 24200, desc: 'Week 5 Wedding Season Pre-bookings' },
+    { offset: -21, rev: 51800, exp: 26500, desc: 'Week 6 Corporate & Anniversary Boxes' },
+    { offset: -14, rev: 57400, exp: 28900, desc: 'Week 7 Festive Custom Hampers' },
+    { offset: -7, rev: 63200, exp: 31400, desc: 'Week 8 Engagement & Birthday Surge' },
   ];
 
   const txRows: Array<{
@@ -601,7 +594,7 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       type: 'expense',
       category: 'operations',
       amount: w.exp,
-      description: `Operating costs — ${w.desc}`,
+      description: `Studio costs — ${w.desc}`,
       referenceType: 'weekly_summary',
       transactionDate: isoDateOffset(w.offset),
     });
@@ -613,30 +606,22 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     {
       businessId: biz.id,
       metricType: 'packaging_waste',
-      value: 3.2,
-      unit: 'kg',
-      note: 'Switched 85% of biscuit trays to unbleached kraft paper',
-      loggedDate: isoDateOffset(-5),
+      value: 110,
+      unit: 'hampers',
+      note: 'Replaced plastic shrink-wrap with reusable keepsake boxes & shredded kraft',
+      loggedDate: isoDateOffset(-4),
     },
     {
       businessId: biz.id,
       metricType: 'material_waste',
-      value: 1.8,
+      value: 2.4,
       unit: 'kg',
-      note: 'Trimmed biscuit crumbs repurposed into cake bases',
+      note: 'Upcycled satin ribbon offcuts into mini gift tags and favor bows',
       loggedDate: isoDateOffset(-2),
-    },
-    {
-      businessId: biz.id,
-      metricType: 'energy',
-      value: 142,
-      unit: 'kWh',
-      note: 'Consolidated morning oven batches to reduce preheat cycles',
-      loggedDate: isoDateOffset(-1),
     },
   ]);
 
-  // Seed all 8 AI Agents
+  // All 8 AI Agents
   await db.insert(agents).values(
     AGENT_DEFINITIONS.map((def) => ({
       businessId: biz.id,
@@ -647,18 +632,22 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     }))
   );
 
-  // Seed initial coordinated agent execution trace (The Annapurna Butter Shortage Detection!)
-  const initialOrchId = 'orch-annapurna-demo-01';
+  // Initial Chervish Multi-Agent Orchestration Trace
+  const initialOrchId = 'orch-chervish-demo-01';
   await db.insert(agentExecutions).values([
     {
       businessId: biz.id,
       orchestrationId: initialOrchId,
       agentKey: 'inventory',
-      taskReceived: 'Audit critical baking ingredients against 7-day order pipeline.',
-      dataAnalyzed: ['Organic Cultured Butter: 4.5 kg left (min 15 kg)', 'Green Cardamom Pods: 1.4 kg left (min 4 kg)'],
-      findings: 'Organic Cultured Butter will run out in 2 days based on current biscuit & hamper orders.',
-      connectionNote: 'Passed shortage quantity (25 kg needed) to Prediction & Supplier Agents.',
-      confidence: 0.96,
+      taskReceived: 'Audit custom gift box and ribbon stock against upcoming occasion orders.',
+      dataAnalyzed: [
+        'Luxury Rigid Magnetic Gift Boxes: 12 pcs left (min 30 pcs)',
+        'Pressed Dried Flowers & Satin Ribbons: 18 sets left (min 25 sets)',
+      ],
+      findings:
+        'Only 12 Rigid Magnetic Gift Boxes remain, while 20 Engagement Hampers + 12 Birthday Boxes (32 total) are due within 48 hours.',
+      connectionNote: 'Passed 40-box restock requirement to Prediction & Supplier Agents.',
+      confidence: 0.97,
       mode: 'rule_based',
       status: 'completed',
     },
@@ -666,11 +655,12 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       businessId: biz.id,
       orchestrationId: initialOrchId,
       agentKey: 'prediction',
-      taskReceived: 'Estimate next 14 days ingredient demand from pending and seasonal orders.',
-      dataAnalyzed: ['8-week revenue growth (+9.2% weekly avg)', '20 Festive Hampers + 20 Biscuit Tins due in 48h'],
-      findings: 'Demand for butter biscuits and hampers is trending 18% higher this fortnight; 25 kg butter covers 10 days safely.',
-      connectionNote: 'Confirmed 25 kg order size avoids both stockout and cold-storage spoilage.',
-      confidence: 0.89,
+      taskReceived: 'Estimate next 14 days hamper packaging demand across weddings & birthdays.',
+      dataAnalyzed: ['8-week hamper order growth (+12.1% weekly avg)', '32 custom hampers due in 48h'],
+      findings:
+        'Wedding & birthday custom orders are trending 22% higher this fortnight; 40 rigid boxes cover all active orders plus buffer.',
+      connectionNote: 'Confirmed 40-box order size avoids idle storage clutter.',
+      confidence: 0.91,
       mode: 'rule_based',
       status: 'completed',
     },
@@ -678,11 +668,15 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       businessId: biz.id,
       orchestrationId: initialOrchId,
       agentKey: 'supplier',
-      taskReceived: 'Compare sample dairy suppliers for 25 kg Organic Cultured Butter.',
-      dataAnalyzed: ['Guntur Dairy Cooperative: ₹495/kg, 1-day lead time', 'Malnad Pure Dairy: ₹540/kg, 2-day lead time'],
-      findings: 'Guntur Dairy Cooperative saves ₹1,125 vs Malnad Dairy and delivers tomorrow morning.',
-      connectionNote: 'Sent ₹12,375 purchase quote to Finance Agent for cash check.',
-      confidence: 0.93,
+      taskReceived: 'Compare packaging vendors for 40 Luxury Rigid Magnetic Gift Boxes.',
+      dataAnalyzed: [
+        'Deccan Artisan Box Studio: ₹115/box, 1-day dispatch',
+        'Secunderabad Packaging Wholesalers: ₹135/box, 2-day dispatch',
+      ],
+      findings:
+        'Deccan Artisan Box Studio saves ₹800 on 40 boxes and delivers tomorrow morning in time for engagement hamper styling.',
+      connectionNote: 'Sent ₹4,600 purchase quote to Finance Agent for cash check.',
+      confidence: 0.95,
       mode: 'rule_based',
       status: 'completed',
     },
@@ -690,9 +684,14 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       businessId: biz.id,
       orchestrationId: initialOrchId,
       agentKey: 'finance',
-      taskReceived: 'Verify available cash margin and check recent expense shifts.',
-      dataAnalyzed: ['8-week net surplus: ₹1,28,000', 'Pending customer receivables: ₹15,440', 'Packaging cost up 14%'],
-      findings: 'Cash flow comfortably covers ₹12,375 butter restock. Flagged 14% packaging cost rise for owner attention.',
+      taskReceived: 'Verify available cash surplus and customer receivables.',
+      dataAnalyzed: [
+        '8-week net surplus: ₹1,70,700',
+        'Pending customer balances: ₹18,000',
+        'Ribbon & floral rush fee up 12%',
+      ],
+      findings:
+        'Cash margin easily covers ₹4,600 box restock. Collecting ₹9,200 due from Ananya & Karthik Events covers twice the restock bill.',
       connectionNote: 'Cleared budget for Decision Orchestrator approval draft.',
       confidence: 0.94,
       mode: 'rule_based',
@@ -703,64 +702,70 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       orchestrationId: initialOrchId,
       agentKey: 'orchestrator',
       taskReceived: 'Combine findings into a safe, single owner approval request.',
-      dataAnalyzed: ['Inventory alert', 'Prediction demand (25 kg)', 'Supplier quote (₹12,375)', 'Finance clearance'],
-      findings: 'Prepared a 25 kg Organic Cultured Butter purchase request with Guntur Dairy Cooperative (Demo). Waiting for owner decision.',
-      connectionNote: 'Awaiting explicit owner approval before updating stock or ledger.',
-      confidence: 0.95,
+      dataAnalyzed: ['Box shortage alert', 'Demand projection (40 pcs)', 'Vendor quote (₹4,600)', 'Finance check'],
+      findings:
+        'Prepared a 40 Luxury Rigid Magnetic Gift Boxes order with Deccan Artisan Box Studio. Waiting for Chervish owner sign-off.',
+      connectionNote: 'Awaiting explicit owner approval before updating stock or expenses.',
+      confidence: 0.96,
       mode: 'rule_based',
       status: 'waiting_approval',
     },
   ]);
 
-  // Proactive Insights ("What We Noticed")
+  // Proactive Insights
   await db.insert(recommendations).values([
     {
       businessId: biz.id,
       agentKey: 'inventory',
-      title: 'Organic Cultured Butter will run out in ~2 days',
-      summary: 'Only 4.5 kg remains (below your 15 kg safe level) while 20 hampers and 20 biscuit tins are due.',
-      whyItMatters: 'Restocking today protects ₹21,200 in scheduled orders this week.',
-      impactEstimate: 'Protects ₹21,200 revenue',
+      title: 'Rigid Magnetic Gift Boxes will run short before tomorrow’s engagement batch',
+      summary:
+        'Only 12 boxes are in studio stock (below your 30-box minimum) while 32 Wedding & Birthday hampers are due in 48 hours.',
+      whyItMatters: 'Restocking today protects ₹50,800 in scheduled custom occasion orders.',
+      impactEstimate: 'Protects ₹50,800 revenue',
       category: 'stock_alert',
     },
     {
       businessId: biz.id,
       agentKey: 'finance',
-      title: 'Your packaging expenses increased by 14% this month',
-      summary: 'Kraft gift boxes rose from ₹28 to ₹32 per box at your current vendor.',
-      whyItMatters: 'At 150 hampers/month, this trims ₹600 from monthly profit unless bundled.',
-      impactEstimate: 'Save ₹600–₹1,400/mo via bulk pack',
+      title: 'Satin ribbon & floral sets cost 12% more on rush orders',
+      summary: 'Buying small rush batches raised ribbon + dried floral set costs from ₹58 to ₹65.',
+      whyItMatters: 'Pre-ordering monthly occasion bundles saves ₹700–₹1,600 per month.',
+      impactEstimate: 'Save ₹1,200/mo on bundling',
       category: 'cost_alert',
     },
     {
       businessId: biz.id,
       agentKey: 'operations',
-      title: 'Three customer orders need attention within 24 hours',
-      summary: 'Deccan Coffee House (today), Meera Reddy pickup (5:30 PM), and Lakshmi Events (tomorrow).',
-      whyItMatters: 'Assigning baking and packing slots early keeps delivery reliability above 95%.',
-      impactEstimate: '₹23,230 active order value',
+      title: 'Three customized occasion orders need styling & dispatch check today',
+      summary:
+        'Meera Birthday Boxes (today), Rohan Anniversary Hampers (pickup today), and Ananya Engagement batch (tomorrow).',
+      whyItMatters: 'Confirming calligraphy & photo inserts early preserves 100% on-time gifting.',
+      impactEstimate: '₹56,600 active occasion value',
       category: 'operations',
     },
   ]);
 
-  // Pending Approval Request (Step 6-8 of Signature Demo!)
+  // Pending Owner Approvals
   await db.insert(approvalRequests).values([
     {
       businessId: biz.id,
       agentKey: 'supplier',
       actionType: 'purchase_request',
-      title: 'Order 25 kg Organic Cultured Butter from Guntur Dairy Cooperative (Sample)',
-      suggestedAction: 'Prepare a demo purchase order for 25 kg Organic Cultured Butter at ₹495/kg (Total: ₹12,375) with next-day delivery.',
-      whyItMatters: 'Your butter stock is down to 4.5 kg. Tomorrow’s Lakshmi Events & Deccan Coffee orders require ~9 kg.',
-      whatWillChange: 'Adds +25 kg to Cultured Butter stock, logs ₹12,375 in material expenses, and records an inventory movement in this demo.',
+      title: 'Order 40 Luxury Rigid Magnetic Gift Boxes from Deccan Artisan Box Studio (Sample)',
+      suggestedAction:
+        'Place a restock order for 40 Luxury Rigid Magnetic Gift Boxes at ₹115/box (Total: ₹4,600) with next-day studio delivery.',
+      whyItMatters:
+        'You have 12 boxes left while 20 Engagement Hampers and 12 Birthday Custom Boxes require 32 boxes within 48 hours.',
+      whatWillChange:
+        'Adds +40 pcs to Rigid Gift Boxes stock, logs ₹4,600 in packaging expenses, and records an inventory movement.',
       payload: {
         inventoryId: insertedInventory[0].id,
-        inventoryName: 'Organic Cultured Butter',
-        quantity: 25,
-        unitCost: 495,
-        totalCost: 12375,
+        inventoryName: 'Luxury Rigid Magnetic Gift Boxes',
+        quantity: 40,
+        unitCost: 115,
+        totalCost: 4600,
         supplierId: insertedSuppliers[0].id,
-        supplierName: 'Guntur Dairy Cooperative (Sample Supplier)',
+        supplierName: 'Deccan Artisan Box & Print Studio (Sample Supplier)',
       },
       status: 'pending',
     },
@@ -768,47 +773,51 @@ export async function resetAnnapurnaDemo(): Promise<number> {
       businessId: biz.id,
       agentKey: 'customer',
       actionType: 'payment_reminder',
-      title: 'Send gentle payment reminder to Lakshmi Events & Catering',
-      suggestedAction: 'Draft a polite WhatsApp-style invoice summary for ₹6,800 pending balance from last month’s order.',
-      whyItMatters: 'Collecting pending customer dues covers over half of your next butter restock automatically.',
-      whatWillChange: 'Prepares a ready-to-send message draft and logs the reminder in your Customer activity history (no external SMS is sent automatically).',
+      title: 'Send gentle payment reminder to Ananya & Karthik Wedding Events',
+      suggestedAction:
+        'Prepare a polite WhatsApp-style invoice note for ₹9,200 balance on their custom engagement hamper batch.',
+      whyItMatters:
+        'Collecting ₹9,200 due covers twice the cost of your upcoming 40-box packaging restock.',
+      whatWillChange:
+        'Prepares a ready-to-send message draft and logs the reminder in your Customer activity history.',
       payload: {
         customerId: insertedCustomers[0].id,
-        customerName: 'Lakshmi Events & Catering',
-        amountDue: 6800,
-        draftMessage: 'Namaste Lakshmi ji, sharing a gentle reminder for ₹6,800 balance on your recent festive hamper batch from Annapurna Foods. Thank you for your continued support!',
+        customerName: 'Ananya & Karthik Wedding Events',
+        amountDue: 9200,
+        draftMessage:
+          'Hi Ananya ji, sharing a gentle note for the ₹9,200 balance on your custom engagement hampers from Chervish. Excited to deliver your keepsake boxes!',
       },
       status: 'pending',
     },
   ]);
 
-  // Seed Predictions
+  // Forecasts
   await db.insert(predictions).values([
     {
       businessId: biz.id,
       metricType: 'revenue',
-      title: '4-Week Revenue Forecast (Demo Estimate)',
+      title: '4-Week Occasion Gifting Revenue Forecast (Chervish)',
       forecastPeriod: 'Next 4 Weeks',
       historicalData: [
-        { label: 'Wk -6', value: 39100 },
-        { label: 'Wk -5', value: 41500 },
-        { label: 'Wk -4', value: 44800 },
-        { label: 'Wk -3', value: 48200 },
-        { label: 'Wk -2', value: 51900 },
-        { label: 'Wk -1', value: 56400 },
+        { label: 'Wk -6', value: 36800 },
+        { label: 'Wk -5', value: 41200 },
+        { label: 'Wk -4', value: 46500 },
+        { label: 'Wk -3', value: 51800 },
+        { label: 'Wk -2', value: 57400 },
+        { label: 'Wk -1', value: 63200 },
       ],
       forecastData: [
-        { label: 'Wk +1', value: 59800, lower: 55200, upper: 64100 },
-        { label: 'Wk +2', value: 63400, lower: 57900, upper: 68900 },
-        { label: 'Wk +3', value: 67200, lower: 60400, upper: 74000 },
-        { label: 'Wk +4', value: 71100, lower: 63000, upper: 79200 },
+        { label: 'Wk +1', value: 68400, lower: 63200, upper: 73600 },
+        { label: 'Wk +2', value: 73900, lower: 67500, upper: 80300 },
+        { label: 'Wk +3', value: 79800, lower: 71900, upper: 87700 },
+        { label: 'Wk +4', value: 85600, lower: 76000, upper: 95200 },
       ],
       assumptions: [
-        'Linear weighted trend from past 8 weeks of recorded sales (+8.2% avg weekly growth).',
-        'Assumes raw butter and cardamom stock are replenished before next batch.',
-        'Estimated range widens over Weeks 3–4 to reflect festive order variability.',
+        'Weighted trend from past 8 weeks of customized occasion orders (+12.1% weekly growth).',
+        'Assumes rigid magnetic boxes and satin ribbon sets are restocked before wedding deliveries.',
+        'Range widens in Weeks 3–4 to reflect seasonal corporate & wedding bulk bookings.',
       ],
-      confidenceNote: 'Medium-High confidence (based on 8 weeks of historical sample sales; wider band for weeks 3–4).',
+      confidenceNote: 'Medium-High confidence based on 8 weeks of Chervish custom hamper momentum.',
       riskLevel: 'moderate',
     },
   ]);
@@ -820,7 +829,7 @@ export async function resetAnnapurnaDemo(): Promise<number> {
     action: 'DEMO_WORKSPACE_INITIALIZED',
     entityType: 'business',
     entityId: biz.id,
-    details: { name: 'Annapurna Foods', scenario: 'Butter Shortage & Digital Twin Demo' },
+    details: { name: 'Chervish', scenario: 'Custom Occasion Gift Hampers & Box Shortage Demo' },
   });
 
   return biz.id;

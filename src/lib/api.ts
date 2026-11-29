@@ -23,7 +23,13 @@ import {
   runStaticCompanionReply,
   runStaticSimulation,
   STATIC_DEMO_BUSINESS_ID,
+  staticCreateBusiness,
+  staticGetMe,
+  staticLogin,
+  staticRegister,
+  staticSyncFirebaseUser,
 } from './staticDemoFallback.ts';
+import { auth } from './firebase.ts';
 
 // Keep auth token strictly in memory (never localStorage or sessionStorage)
 let inMemoryToken: string | null = null;
@@ -125,10 +131,11 @@ async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T>
       return data as T;
     }
 
+    if (isStaticMissingApi) {
+      throw new Error('STATIC_HOST_NO_API');
+    }
+
     if (!res.ok) {
-      if (isStaticMissingApi) {
-        throw new Error('STATIC_HOST_NO_API');
-      }
       throw new Error(data.error || `Request failed (${res.status})`);
     }
     return data as T;
@@ -165,40 +172,78 @@ async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T>
 
 async function ensureStaticDemoSummary(): Promise<WorkspaceSummary> {
   const existing = await getCachedWorkspaceSummary(STATIC_DEMO_BUSINESS_ID);
-  if (existing) return existing;
+  if (existing && existing.business?.name === 'Chervish') return existing;
   const fresh = createStaticAnnapurnaSummary();
   await setCachedWorkspaceSummary(STATIC_DEMO_BUSINESS_ID, fresh);
   return fresh;
 }
 
 export const api = {
-  register(payload: {
+  async register(payload: {
     name: string;
     email: string;
     password: string;
     preferredLanguage: SupportedLanguage;
   }) {
-    return apiRequest<{ token: string; user: AuthUser }>('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-  },
-  login(payload: { email: string; password: string }) {
-    return apiRequest<{ token: string; user: AuthUser; businesses: BusinessRecord[] }>(
-      '/api/auth/login',
-      {
+    try {
+      return await apiRequest<{ token: string; user: AuthUser }>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        return await staticRegister(payload);
       }
-    );
+      throw err;
+    }
   },
-  syncFirebaseUser() {
-    return apiRequest<{ user: AuthUser; businesses: BusinessRecord[] }>('/api/auth/firebase', {
-      method: 'POST',
-    });
+  async login(payload: { email: string; password: string }) {
+    try {
+      return await apiRequest<{ token: string; user: AuthUser; businesses: BusinessRecord[] }>(
+        '/api/auth/login',
+        {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }
+      );
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        return await staticLogin(payload);
+      }
+      throw err;
+    }
   },
-  getMe() {
-    return apiRequest<{ user: AuthUser; businesses: BusinessRecord[] }>('/api/auth/me');
+  async syncFirebaseUser() {
+    try {
+      return await apiRequest<{ user: AuthUser; businesses: BusinessRecord[] }>('/api/auth/firebase', {
+        method: 'POST',
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        const fbUser = auth.currentUser;
+        if (fbUser) {
+          return await staticSyncFirebaseUser({
+            uid: fbUser.uid,
+            email: fbUser.email,
+            displayName: fbUser.displayName,
+          });
+        }
+      }
+      throw err;
+    }
+  },
+  async getMe() {
+    if (inMemoryToken?.startsWith('aabe.static.')) {
+      return await staticGetMe(inMemoryToken);
+    }
+    try {
+      return await apiRequest<{ user: AuthUser; businesses: BusinessRecord[] }>('/api/auth/me');
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        return await staticGetMe(inMemoryToken);
+      }
+      throw err;
+    }
   },
   async initAnnapurnaDemo() {
     try {
@@ -225,7 +270,7 @@ export const api = {
       throw err;
     }
   },
-  createBusiness(payload: {
+  async createBusiness(payload: {
     name: string;
     category: string;
     secondaryCategories?: string[];
@@ -235,10 +280,20 @@ export const api = {
     primaryChallenge: string;
     language: SupportedLanguage;
   }) {
-    return apiRequest<{ business: BusinessRecord }>('/api/businesses', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+    if (inMemoryToken?.startsWith('aabe.static.')) {
+      return await staticCreateBusiness(payload, inMemoryToken);
+    }
+    try {
+      return await apiRequest<{ business: BusinessRecord }>('/api/businesses', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
+        return await staticCreateBusiness(payload, inMemoryToken);
+      }
+      throw err;
+    }
   },
   async getWorkspaceSummary(businessId: number): Promise<WorkspaceSummary> {
     const applyPendingOverlay = async (base: WorkspaceSummary): Promise<WorkspaceSummary> => {
@@ -249,6 +304,16 @@ export const api = {
         base
       );
     };
+
+    if (inMemoryToken?.startsWith('aabe.static.')) {
+      const cached = await getCachedWorkspaceSummary(businessId);
+      if (cached) {
+        return await applyPendingOverlay(cached);
+      }
+      if (businessId === STATIC_DEMO_BUSINESS_ID) {
+        return await ensureStaticDemoSummary();
+      }
+    }
 
     try {
       const fresh = await apiRequest<WorkspaceSummary>(`/api/workspace/${businessId}/summary`);
@@ -424,7 +489,8 @@ export const api = {
       });
     } catch (err) {
       if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
-        return runStaticCompanionReply(query, language);
+        const cached = await getCachedWorkspaceSummary(businessId);
+        return runStaticCompanionReply(query, language, cached);
       }
       throw err;
     }
@@ -437,7 +503,27 @@ export const api = {
       });
     } catch (err) {
       if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
-        const summary = await ensureStaticDemoSummary();
+        const summary = (await getCachedWorkspaceSummary(businessId)) || (await ensureStaticDemoSummary());
+        const target = summary.approvalRequests.find((r) => r.id === approvalId);
+        if (decision === 'approved' && target?.actionType === 'purchase_request') {
+          const payload = target.payload as { inventoryId?: number; quantity?: number; delta?: number; totalCost?: number };
+          const qty = Number(payload.quantity || payload.delta || 0);
+          const cost = Number(payload.totalCost || 0);
+          if (payload.inventoryId && qty > 0) {
+            summary.inventory = summary.inventory.map((inv) =>
+              inv.id === payload.inventoryId
+                ? { ...inv, currentStock: inv.currentStock + qty }
+                : inv
+            );
+            summary.metrics.lowStockCount = summary.inventory.filter(
+              (i) => i.currentStock <= i.minStock
+            ).length;
+          }
+          if (cost > 0) {
+            summary.metrics.totalExpenses += cost;
+            summary.metrics.netProfit = summary.metrics.totalRevenue - summary.metrics.totalExpenses;
+          }
+        }
         summary.approvalRequests = summary.approvalRequests.map((req) =>
           req.id === approvalId ? { ...req, status: decision } : req
         );
@@ -457,7 +543,7 @@ export const api = {
       });
     } catch (err) {
       if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
-        const summary = await ensureStaticDemoSummary();
+        const summary = (await getCachedWorkspaceSummary(businessId)) || (await ensureStaticDemoSummary());
         summary.recommendations = summary.recommendations.filter((r) => r.id !== recId);
         await setCachedWorkspaceSummary(businessId, summary);
         return { ok: true };
@@ -475,7 +561,7 @@ export const api = {
       );
     } catch (err) {
       if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
-        const summary = await ensureStaticDemoSummary();
+        const summary = (await getCachedWorkspaceSummary(businessId)) || (await ensureStaticDemoSummary());
         const prediction = buildStaticPrediction(summary);
         summary.predictions = [prediction, ...summary.predictions.slice(0, 3)];
         await setCachedWorkspaceSummary(businessId, summary);
@@ -505,7 +591,7 @@ export const api = {
       );
     } catch (err) {
       if (err instanceof Error && err.message === 'STATIC_HOST_NO_API') {
-        const summary = await ensureStaticDemoSummary();
+        const summary = (await getCachedWorkspaceSummary(businessId)) || (await ensureStaticDemoSummary());
         const simulation = runStaticSimulation(summary, payload);
         summary.simulations = [simulation, ...summary.simulations.slice(0, 4)];
         await setCachedWorkspaceSummary(businessId, summary);

@@ -10,24 +10,24 @@ interface GrowthAndNetworkProps {
 
 const SAMPLE_REGIONAL_OPPORTUNITIES = [
   {
-    title: 'Vijayawada & Guntur MSME Collective Kraft Packaging Pool',
+    title: 'Artisan Studio Collective Rigid Gift Box Pool',
     type: 'Bulk Purchasing Opportunity (Sample)',
-    estimatedSaving: '12%–16% lower box cost',
-    detail: 'Pool monthly corrugated & kraft box orders with 6 neighboring bakeries to offset recent packaging price hikes.',
+    estimatedSaving: '14%–18% lower box cost',
+    detail: 'Pool monthly rigid magnetic boxes and satin ribbon orders with 6 neighboring gifting studios to cut packaging costs.',
     status: 'Unverified sample opportunity · No external inquiry sent',
   },
   {
-    title: 'Godavari Organic Dairy & Millet Farmers Cluster',
+    title: 'Kalamkari & Soy Candle Maker Cluster',
     type: 'Regional Supply Partnership (Sample)',
-    estimatedSaving: '₹35–₹45/kg butter & millet savings',
-    detail: 'Direct farm-gate procurement channel for cultured dairy and rain-fed foxtail millet.',
+    estimatedSaving: '₹35–₹50 per hamper keepsake saving',
+    detail: 'Direct artisan procurement for hand-poured scented candles, brass diyas, and dried floral accents.',
     status: 'Unverified sample opportunity · Ready for owner review',
   },
   {
-    title: 'Regional Corporate Diwali & Sankranti Gifting Catalog',
+    title: 'Wedding & Corporate Milestone Gifting Catalog',
     type: 'B2B Demand Opportunity (Sample)',
-    estimatedSaving: '₹40,000+ seasonal order potential',
-    detail: 'Curated local artisan food + terracotta lamp gift hampers combining multiple local MSMEs.',
+    estimatedSaving: '₹55,000+ seasonal order potential',
+    detail: 'Curated customized occasion gift hampers for regional wedding planners and corporate HR teams.',
     status: 'Unverified sample opportunity · Draft concept',
   },
 ];

@@ -103,7 +103,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, language, onClose,
         </div>
 
         <p className="text-sm text-[#526058] mb-5">
-          Your business records remain private, isolated to your account, and saved in PostgreSQL.
+          Your business records remain private, isolated to your owner account, and saved in your workspace.
         </p>
 
         <button

@@ -119,9 +119,9 @@ function buildDeterministicOrchestration(
   const topProduct = [...ctx.products].sort((a, b) => (b.price - b.costPrice) - (a.price - a.costPrice))[0];
   const bestSupplier = [...ctx.suppliers].sort((a, b) => a.avgUnitPrice - b.avgUnitPrice)[0];
 
-  const isStockQuery = /stock|butter|inventory|restock|thakkuva|సరుకు|स्टॉक|कम|material/.test(q);
+  const isStockQuery = /stock|butter|box|boxes|ribbon|candle|inventory|restock|thakkuva|సరుకు|स्टॉक|कम|material/.test(q);
   const isFinanceQuery = /earn|profit|money|expense|cost|budget|afford|లాభం|ఖర్చు|लाभ|खर्च|पैसा|कमाई/.test(q);
-  const isOrderQuery = /order|deliver|pending|tomorrow|kal|ఆర్డర్|ऑर्डर|डिलीवरी/.test(q);
+  const isOrderQuery = /order|hamper|hampers|wedding|birthday|occasion|deliver|pending|tomorrow|kal|ఆర్డర్|ऑर्डर|डिलीवरी/.test(q);
 
   const steps: AgentStepResult[] = [
     {

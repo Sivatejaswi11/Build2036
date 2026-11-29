@@ -145,6 +145,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         setError('Google Sign-In was cancelled before completing. Please try again.');
       } else if (code === 'auth/popup-blocked') {
         setError('Sign-in popup was blocked by your browser. Please allow popups or use email below.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setError('Google Sign-In is not enabled for this domain yet — use Email & Password below to create your business space immediately.');
       } else {
         setError(err instanceof Error ? err.message : 'Google Sign-In could not finish.');
       }
@@ -226,7 +228,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Sri Lakshmi Bakery, Kaveri Tailors, Green Leaf Farm"
+                placeholder="e.g. Chervish Gift Hampers, Kaveri Tailors, Green Leaf Farm"
                 className="w-full px-4 py-3.5 bg-[#FAF8F3] border border-[#D4CEC1] rounded-xl text-base focus:outline-none focus:border-[#123524]"
                 autoFocus
               />
@@ -342,7 +344,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 rows={3}
                 value={primaryOffering}
                 onChange={(e) => setPrimaryOffering(e.target.value)}
-                placeholder="e.g. Fresh cakes, custom wedding blouses, organic spices, home appliance repairs"
+                placeholder="e.g. Handmade customized occasion gift hampers, custom wedding blouses, organic spices"
                 className="w-full px-4 py-3 bg-[#FAF8F3] border border-[#D4CEC1] rounded-xl text-base focus:outline-none focus:border-[#123524]"
               />
             </div>
